@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>독수리 스포츠</title>
+<style>
+/*
+  독수리 스포츠 — "1980년대 갱지 스포츠 신문 호외"
+
+  이 페이지가 될 수 있었던 것 셋 (재료도 색도 서로 다르게):
+   1) 1980년대 한국 스포츠 신문 갱지 — 누렇게 바랜 갱지에 검은 먹물 활자, 구석에 붉게 찍힌 호외 스탬프
+      (갱지 #EFE6D2 · 먹물 #1C1915 · 한화 오렌지 호외 스탬프 #E04E18)
+   2) 야간 경기장 전광판 — 까만 하늘에 주황 전구로 켜진 점수판 (먹빛 남색 · 전구 주황)
+   3) 낡은 야구 스코어북 — 가죽 표지에 청색 볼펜 자국 (가죽 갈색 · 잉크 청색)
+  고른 것: 1) 1980년대 스포츠 신문 갱지 호외.
+  신문 한 장이 화면 전체를 덮는다. 바탕은 갱지(#EFE6D2), 활자는 먹물(#1C1915),
+  호외 도장과 강조에만 한화 오렌지(#E04E18)를 쓴다. 제호는 굵은 명조/고딕 활자로,
+  기사 본문은 책을 읽는 서체(Hahmlet)로, 숫자는 좁은 활자(Barlow Condensed / JetBrains Mono)로 조판한다.
+  종이를 넘길 때는 3D perspective 위에서 rotateY로 지면이 접혀 넘어가고, 접힘 그림자가 함께 움직인다.
+*/
+
+:root{
+  --paper:#EFE6D2;
+  --paper-hi:#F6EFDE;
+  --paper-lo:#E4D8BC;
+  --paper-deep:#DBCFB1;
+  --ink:#1C1915;
+  --ink-soft:#39332A;
+  --ink-faint:#6A6050;
+  --orange:#E04E18;
+  --orange-ink:#A8380F;
+  --rule:rgba(28,25,21,.88);
+  --rule-soft:rgba(28,25,21,.3);
+  --f-head:"Black Han Sans","Do Hyeon","Hahmlet",sans-serif;
+  --f-sign:"Do Hyeon","Black Han Sans",sans-serif;
+  --f-body:"Hahmlet","Do Hyeon",Georgia,serif;
+  --f-num:"JetBrains Mono","Barlow Condensed",monospace;
+  --f-cond:"Barlow Condensed","JetBrains Mono",sans-serif;
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0%200%200%200%200.36%200%200%200%200%200.29%200%200%200%200%200.17%200%200%200%200.16%200'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#D8CBAE;
+    --paper-hi:#E2D7BE;
+    --paper-lo:#CBBE9E;
+    --paper-deep:#C2B492;
+    --ink:#17130E;
+    --ink-soft:#2F2920;
+    --ink-faint:#554B3C;
+    --orange:#D24A17;
+    --orange-ink:#96310D;
+    --rule:rgba(23,19,14,.9);
+    --rule-soft:rgba(23,19,14,.32);
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html{ -webkit-text-size-adjust:100%; }
+html,body{ margin:0; height:100%; background:var(--paper); color:var(--ink); overflow:hidden; }
+body{ font-family:var(--f-body); font-size:17px; line-height:1.76; }
+
+.app{ position:fixed; inset:0; display:flex; flex-direction:column; overflow:hidden; }
+
+/* ── 무대(펼쳐진 신문면) ───────────────────────────── */
+.stage{
+  position:relative; flex:1 1 auto; min-height:0; overflow:hidden;
+  perspective:2200px; perspective-origin:50% 45%;
+  background-color:var(--paper);
+  touch-action:pan-y;
+}
+
+.page,.leaf-face{
+  background-color:var(--paper);
+  background-image:
+    var(--noise),
+    radial-gradient(ellipse at 15% 8%, rgba(120,92,40,.11), transparent 55%),
+    radial-gradient(ellipse at 88% 92%, rgba(112,86,38,.12), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(70,52,20,.03) 0 1px, transparent 1px 4px);
+  background-size:240px 240px, 120% 80%, 120% 80%, 100% 4px;
+  background-repeat:repeat, no-repeat, no-repeat, repeat;
+  background-position:0 0, 0 0, 100% 100%, 0 0;
+  color:var(--ink);
+}
+
+.page{
+  position:absolute; inset:0;
+  overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  box-shadow:inset 20px 0 24px -20px rgba(60,40,10,.5), inset -14px 0 22px -20px rgba(60,40,10,.3);
+}
+.page.current{ z-index:2; }
+.page.under{ z-index:1; }
+.page.current.is-covered{ visibility:hidden; }
+
+/* ── 넘겨지는 종이 잎 ──────────────────────────────── */
+.leaf{
+  position:absolute; inset:0; z-index:3;
+  transform-style:preserve-3d;
+  transform-origin:0% 50%;
+  visibility:hidden;
+  will-change:transform;
+}
+.leaf-face{
+  position:absolute; inset:0; overflow:hidden;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  box-shadow:0 0 26px rgba(25,15,0,.28);
+}
+.leaf-back{ transform:rotateY(180deg); }
+.leaf-face .page{ overflow:hidden; box-shadow:none; }
+
+.flip-shade{
+  position:absolute; inset:0; pointer-events:none; opacity:0;
+  background:linear-gradient(to left, rgba(18,11,2,0) 35%, rgba(18,11,2,.62) 100%);
+}
+.leaf-back .flip-shade{
+  background:linear-gradient(to right, rgba(18,11,2,0) 35%, rgba(18,11,2,.62) 100%);
+}
+
+.leaf.flip-next,.leaf.flip-prev{ visibility:visible; }
+.leaf.flip-next{ transform-origin:0% 50%; animation:flipNext 1.3s cubic-bezier(.48,.04,.32,1) both; }
+.leaf.flip-prev{ transform-origin:100% 50%; animation:flipPrev 1.3s cubic-bezier(.48,.04,.32,1) both; }
+@keyframes flipNext{ from{ transform:rotateY(0deg); } to{ transform:rotateY(-180deg); } }
+@keyframes flipPrev{ from{ transform:rotateY(0deg); } to{ transform:rotateY(180deg); } }
+
+.leaf.flip-next .leaf-front .flip-shade,
+.leaf.flip-prev .leaf-front .flip-shade{ animation:shadeFront 1.3s ease-in both; }
+.leaf.flip-next .leaf-back .flip-shade,
+.leaf.flip-prev .leaf-back .flip-shade{ animation:shadeBack 1.3s ease-out both; }
+@keyframes shadeFront{ 0%{opacity:0;} 55%{opacity:.42;} 100%{opacity:.82;} }
+@keyframes shadeBack{ 0%{opacity:.82;} 45%{opacity:.3;} 100%{opacity:0;} }
+
+/* ── 지면 공통 ─────────────────────────────────────── */
+.page-inner{
+  width:100%; max-width:1080px; margin:0 auto;
+  padding:calc(16px + env(safe-area-inset-top)) 18px 40px;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
+
+button{ font:inherit; color:inherit; }
+:focus-visible{ outline:2px dashed var(--ink); outline-offset:2px; }
+
+/* ── 제호(마스트헤드) ─────────────────────────────── */
+.masthead{ border-bottom:3px double var(--ink); margin-bottom:14px; }
+.mh-top{
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  font-family:var(--f-num); font-size:11.5px; letter-spacing:.02em;
+  color:var(--ink-soft); padding:2px 2px 6px;
+  border-bottom:1px solid var(--rule-soft);
+}
+.mh-top .mh-date{ font-family:var(--f-sign); font-size:13px; letter-spacing:.04em; color:var(--ink); white-space:nowrap; }
+.mh-main-row{
+  position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center; gap:8px; padding:10px 0 8px;
+}
+.emblem{ width:50px; height:50px; flex:0 0 auto; color:var(--ink); }
+.mh-title{ text-align:center; min-width:0; }
+.mh-title h1{
+  margin:0; font-family:var(--f-head); font-weight:400;
+  font-size:clamp(23px,7vw,44px); line-height:1.05; letter-spacing:0;
+  white-space:nowrap; text-shadow:.5px 0 0 rgba(28,25,21,.45);
+}
+.mh-title p{
+  margin:4px 0 0; font-family:var(--f-sign); font-size:12.5px; letter-spacing:.14em;
+  color:var(--ink-soft); white-space:nowrap;
+}
+.stamp-extra{
+  font-family:var(--f-sign); font-size:14.5px; line-height:1; letter-spacing:.06em;
+  color:var(--orange-ink); border:2.5px solid var(--orange-ink); border-radius:2px;
+  padding:5px 4px 4px; transform:rotate(9deg); margin-right:2px;
+  box-shadow:inset 0 0 0 1.5px var(--paper), inset 0 0 0 3px var(--orange-ink);
+  background:rgba(239,230,210,.4);
+}
+.stamp-extra small{ display:block; font-size:7.5px; letter-spacing:.14em; text-align:center; margin-top:1px; }
+
+.ticker{
+  display:block; padding:6px 2px 7px; border-top:1px solid var(--rule-soft);
+  font-family:var(--f-sign); font-size:12.5px; line-height:1.55; letter-spacing:.02em;
+  color:var(--ink-soft);
+}
+.ticker b{ color:var(--orange-ink); }
+
+/* ── 1면 표지 ───────────────────────────────────────── */
+.cover-grid{ display:grid; grid-template-columns:1fr; gap:16px; }
+
+.section-bar{
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  background:var(--ink); color:var(--paper);
+  font-family:var(--f-sign); font-size:14px; letter-spacing:.09em;
+  padding:6px 10px 5px;
+}
+.section-bar span:last-child{ font-family:var(--f-num); font-size:11px; letter-spacing:.04em; }
+
+.lead{ min-width:0; }
+.lead-story{
+  position:relative; display:block; width:100%; text-align:left; cursor:pointer;
+  min-height:44px; padding:14px 12px 15px; border:0; background:transparent;
+  border-bottom:1px solid var(--rule-soft);
+}
+.lead-story:active{ background:rgba(28,25,21,.07); }
+.lead-kicker{
+  display:inline-block; font-family:var(--f-sign); font-size:13px; letter-spacing:.12em;
+  color:var(--orange-ink); border:1.5px solid var(--orange-ink); padding:2px 6px 1px;
+  margin-bottom:8px; margin-right:66px;
+}
+.lead-headline{
+  display:block; font-family:var(--f-head); font-weight:400;
+  font-size:clamp(26px,7.4vw,31px); line-height:1.2; letter-spacing:-.005em;
+  text-shadow:.4px 0 0 rgba(28,25,21,.4);
+  padding-right:2px;
+}
+.lead-sub{
+  display:block; margin-top:8px;
+  font-family:var(--f-body); font-weight:600; font-size:16.5px; line-height:1.55;
+  color:var(--ink-soft);
+}
+.lead-meta{
+  display:flex; align-items:center; gap:8px; margin-top:10px;
+  font-family:var(--f-num); font-size:11.5px; color:var(--ink-faint);
+}
+.lead-meta em{ font-style:normal; font-family:var(--f-sign); color:var(--ink); font-size:12.5px; letter-spacing:.08em; }
+
+.stamp-read{
+  position:absolute; top:10px; right:8px;
+  font-family:var(--f-sign); font-size:12.5px; line-height:1; letter-spacing:.14em;
+  color:var(--orange-ink); border:2px solid var(--orange-ink); border-radius:2px;
+  padding:5px 6px 4px 8px; transform:rotate(-9deg); opacity:.92;
+  box-shadow:inset 0 0 0 1.5px rgba(239,230,210,.9), inset 0 0 0 2.5px var(--orange-ink);
+  background:rgba(239,230,210,.55);
+  pointer-events:none;
+}
+.lead-story .stamp-read{ font-size:17px; padding:7px 8px 6px 11px; right:10px; top:12px; }
+.stamp-new{ animation:stampIn .42s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes stampIn{
+  0%{ transform:scale(2.1) rotate(-16deg); opacity:0; }
+  70%{ transform:scale(.92) rotate(-9deg); opacity:1; }
+  100%{ transform:scale(1) rotate(-9deg); opacity:.92; }
+}
+
+.index{ min-width:0; }
+.index-note{
+  margin:8px 2px 8px; font-family:var(--f-body); font-size:13px; line-height:1.5;
+  color:var(--ink-faint);
+}
+.index-grid{
+  column-count:2; column-gap:20px; column-rule:1px solid var(--rule);
+  border-top:2px solid var(--ink);
+}
+.idx-item{
+  position:relative; display:block; width:100%; text-align:left;
+  break-inside:avoid; -webkit-column-break-inside:avoid;
+  border:0; border-bottom:1px solid var(--rule-soft); background:transparent;
+  padding:11px 2px 12px; min-height:56px; cursor:pointer;
+}
+.idx-item:active{ background:rgba(28,25,21,.07); }
+.idx-top{
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 5px; padding-right:44px;
+  font-family:var(--f-num); font-size:9.5px; color:var(--ink-faint);
+}
+.idx-meta{ white-space:nowrap; }
+.idx-no{
+  font-family:var(--f-cond); font-weight:700; font-size:12px; letter-spacing:.04em; color:var(--paper);
+  background:var(--ink); padding:0 4px 1px;
+}
+.idx-head{
+  display:block; margin-top:6px;
+  font-family:var(--f-head); font-weight:400; font-size:16px; line-height:1.32;
+  letter-spacing:-.01em; color:var(--ink);
+}
+.idx-item .stamp-read{ top:7px; right:0; font-size:9.5px; letter-spacing:.08em; padding:3px 4px 2px 5px; }
+
+/* ── 80년대 지면 광고 상자 ─────────────────────────── */
+.adbox{ position:relative; margin-top:18px; border:2.5px solid var(--ink); background:var(--paper-hi); }
+.adbox::before{
+  content:""; position:absolute; inset:3px; border:1px solid var(--ink); pointer-events:none;
+}
+.ad-label{
+  position:absolute; top:-1px; left:-1px; z-index:1;
+  background:var(--ink); color:var(--paper);
+  font-family:var(--f-sign); font-size:12px; letter-spacing:.2em; padding:3px 8px;
+}
+.ad-inner{ padding:28px 14px 12px; position:relative; }
+.ad-top{
+  font-family:var(--f-num); font-size:10.5px; letter-spacing:.08em; color:var(--ink-faint);
+  border-bottom:1px solid var(--rule-soft); padding-bottom:5px; margin-bottom:8px;
+}
+.ad-title{
+  margin:0 0 8px; font-family:var(--f-head); font-weight:400; font-size:24px; line-height:1.15;
+  color:var(--ink);
+}
+.ad-title em{ font-style:normal; color:var(--orange-ink); }
+.ad-list{ list-style:none; margin:0 0 10px; padding:0; }
+.ad-list li{
+  display:flex; align-items:baseline; gap:8px; padding:5px 0;
+  border-bottom:1px dotted var(--rule-soft);
+  font-family:var(--f-body); font-size:14px; line-height:1.45; color:var(--ink-soft);
+}
+.ad-list b{
+  flex:0 0 auto; min-width:74px;
+  font-family:var(--f-cond); font-weight:700; font-size:19px; letter-spacing:.01em; color:var(--orange-ink);
+}
+.ad-slogan{
+  margin-top:8px; text-align:center; font-family:var(--f-sign); font-size:18px; letter-spacing:.08em;
+  color:var(--ink); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); padding:6px 0 5px;
+}
+.ad-small{ margin-top:6px; font-family:var(--f-num); font-size:9.5px; letter-spacing:.02em; color:var(--ink-faint); text-align:center; }
+.ad-ball{ position:absolute; right:12px; top:30px; width:34px; height:34px; opacity:.9; transform:rotate(14deg); color:var(--ink); }
+
+/* ── 1면 하단 ─────────────────────────────────────── */
+.cover-foot{ margin-top:18px; }
+.refresh-link{
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  min-height:50px; padding:10px 12px; text-decoration:none;
+  font-family:var(--f-sign); font-size:16.5px; letter-spacing:.04em;
+  color:var(--paper); background:var(--ink); border:2px solid var(--ink);
+  box-shadow:3px 3px 0 var(--orange-ink);
+}
+.refresh-link:active{ transform:translate(3px,3px); box-shadow:none; }
+.foot-note{
+  margin:12px 2px 0; font-family:var(--f-body); font-size:12.5px; line-height:1.6; color:var(--ink-faint);
+  border-top:1px solid var(--rule-soft); padding-top:8px;
+}
+
+/* ── 기사 지면 ─────────────────────────────────────── */
+.runhead{
+  display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+  border-bottom:3px double var(--ink); padding-bottom:6px; margin-bottom:14px;
+  font-family:var(--f-sign); font-size:13px; letter-spacing:.08em; color:var(--ink-soft);
+}
+.runhead .rh-num{ font-family:var(--f-cond); font-weight:700; font-size:17px; letter-spacing:.05em; color:var(--paper); background:var(--ink); padding:0 7px 1px; }
+
+.kicker{
+  margin:0 0 8px; font-family:var(--f-sign); font-size:13.5px; letter-spacing:.1em; color:var(--orange-ink);
+}
+.art-head{
+  margin:0; font-family:var(--f-head); font-weight:400;
+  font-size:clamp(27px,7.8vw,35px); line-height:1.22; letter-spacing:-.005em;
+  text-shadow:.5px 0 0 rgba(28,25,21,.42);
+  border-bottom:2px solid var(--ink); padding-bottom:12px;
+}
+.art-sub{
+  margin:10px 0 0; font-family:var(--f-body); font-weight:600; font-size:17px; line-height:1.55; color:var(--ink-soft);
+}
+.byline{
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px;
+  margin:10px 0 14px; padding:5px 0; border-top:1px solid var(--rule-soft); border-bottom:1px solid var(--rule-soft);
+  font-family:var(--f-num); font-size:11.5px; color:var(--ink-faint);
+}
+.byline b{ font-family:var(--f-sign); font-weight:400; font-size:13.5px; letter-spacing:.04em; color:var(--ink); }
+.byline .by-page{ margin-left:auto; font-family:var(--f-sign); font-size:13px; letter-spacing:.08em; color:var(--ink-soft); }
+
+.art-body{ font-size:17px; line-height:1.86; }
+.art-body p{ margin:0 0 15px; text-align:justify; }
+.art-body p.lead-p::first-letter{
+  font-family:var(--f-head); font-size:3.2em; line-height:.8; float:left;
+  padding:5px 8px 0 0; color:var(--ink);
+}
+.art-body p.lead-p{ font-weight:600; color:var(--ink); }
+
+.statbox{
+  margin:6px 0 18px; border:3px double var(--ink);
+  background:rgba(246,239,222,.55);
+  break-inside:avoid; -webkit-column-break-inside:avoid;
+}
+.statbox h3{
+  margin:0; padding:5px 10px 4px; background:var(--ink); color:var(--paper);
+  font-family:var(--f-sign); font-weight:400; font-size:14.5px; letter-spacing:.16em;
+}
+.statbox dl{ margin:0; display:grid; grid-template-columns:1fr 1fr; }
+.statbox .stat{
+  padding:8px 10px 9px; border-top:1px solid var(--rule-soft);
+  min-width:0;
+}
+.statbox .stat:nth-child(odd){ border-right:1px solid var(--rule-soft); }
+.statbox dt{
+  font-family:var(--f-sign); font-size:11.5px; letter-spacing:.05em; color:var(--ink-faint);
+  line-height:1.35;
+}
+.statbox dd{
+  margin:2px 0 0; font-family:var(--f-cond),"JetBrains Mono","Do Hyeon",sans-serif;
+  font-weight:700; font-size:20px; line-height:1.16; letter-spacing:.01em; color:var(--ink);
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+
+.source-link{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin-top:18px; min-height:50px; padding:10px 12px; text-decoration:none;
+  border:2px solid var(--ink); background:var(--paper-hi);
+  font-family:var(--f-sign); font-size:16px; letter-spacing:.03em; color:var(--ink);
+  box-shadow:3px 3px 0 var(--ink);
+}
+.source-link:active{ transform:translate(3px,3px); box-shadow:none; }
+.source-link em{ font-style:normal; font-family:var(--f-num); font-size:11px; color:var(--ink-faint); }
+.source-link .src-arrow{ font-family:var(--f-cond); font-size:22px; line-height:1; color:var(--orange-ink); }
+
+.art-end{ margin:18px 0 4px; text-align:center; color:var(--ink-faint); font-size:13px; letter-spacing:.6em; }
+.folios{
+  display:flex; justify-content:center; align-items:center; gap:10px;
+  margin-top:14px; border-top:1px solid var(--rule-soft); padding-top:8px;
+  font-family:var(--f-sign); font-size:13px; letter-spacing:.2em; color:var(--ink-faint);
+}
+.folios::before,.folios::after{ content:""; height:1px; width:42px; background:var(--rule-soft); }
+
+/* ── 하단 지면 이동 바 ─────────────────────────────── */
+.navbar{
+  position:relative; z-index:5; flex:0 0 auto;
+  background-color:var(--paper-deep);
+  background-image:var(--noise), repeating-linear-gradient(0deg, rgba(70,52,20,.03) 0 1px, transparent 1px 4px);
+  background-size:240px 240px, 100% 4px;
+  border-top:3px double var(--ink);
+}
+.navinner{
+  display:flex; gap:8px; max-width:600px; margin:0 auto;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+}
+.navbtn{
+  flex:1 1 0; min-width:0; min-height:48px; padding:8px 4px;
+  font-family:var(--f-sign); font-size:16.5px; letter-spacing:.03em; white-space:nowrap;
+  color:var(--ink); background:var(--paper-hi);
+  border:2px solid var(--ink); border-radius:2px;
+  box-shadow:2px 2px 0 var(--ink); cursor:pointer; touch-action:manipulation;
+}
+.navbtn:active:not(:disabled){ transform:translate(2px,2px); box-shadow:none; background:var(--ink); color:var(--paper); }
+.navbtn:disabled{ opacity:.38; box-shadow:none; border-color:var(--ink-faint); color:var(--ink-faint); cursor:default; }
+.navbtn.navhome{ border-color:var(--orange-ink); color:var(--orange-ink); box-shadow:2px 2px 0 var(--orange-ink); flex:0 1 96px; }
+.navbtn.navhome:active:not(:disabled){ background:var(--orange-ink); color:var(--paper); }
+
+/* ── 넓은 화면(태블릿·웹 뷰어) ─────────────────────── */
+@media (min-width:760px){
+  .page-inner{ padding:24px 40px 56px; }
+  .mh-main-row{ padding:12px 8px 10px; gap:16px; }
+  .emblem{ width:82px; height:82px; }
+  .mh-title h1{ font-size:64px; }
+  .mh-title p{ font-size:18px; letter-spacing:.22em; }
+  .stamp-extra{ font-size:24px; margin-right:6px; }
+  .stamp-extra small{ font-size:10px; }
+  .ticker{ font-size:14px; }
+  .cover-grid{ grid-template-columns:1.02fr .98fr; gap:30px; align-items:start; }
+  .index-grid{ column-count:2; }
+  .idx-top{ font-size:11px; padding-right:56px; }
+  .idx-item .stamp-read{ font-size:12px; padding:4px 5px 3px 6px; }
+  .lead-headline{ font-size:38px; }
+  .lead-sub{ font-size:18px; }
+  .idx-head{ font-size:17.5px; }
+  .ad-inner{ padding:32px 22px 14px; }
+  .ad-title{ font-size:30px; }
+  .ad-list{ display:grid; grid-template-columns:1fr 1fr; column-gap:24px; }
+  .art-head{ font-size:44px; }
+  .art-sub{ font-size:19px; }
+  .art-body{ column-count:2; column-gap:34px; column-rule:1px solid var(--rule-soft); font-size:17.5px; }
+  .statbox{ margin:2px 0 16px; }
+  .statbox .stat{ padding:10px 12px; }
+  .statbox dd{ font-size:23px; }
+  .navbar .navinner{ padding-top:10px; }
+}
+@media (min-width:1024px){
+  .page-inner{ padding:28px 56px 64px; }
+  .lead-headline{ font-size:44px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .leaf{ display:none !important; }
+  .page.current.is-covered{ visibility:visible; }
+  .stamp-new{ animation:none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage" id="stage" aria-label="독수리 스포츠 신문 지면">
+    <div class="page under" id="pageUnder" aria-hidden="true"></div>
+    <div class="page current" id="pageCurrent"></div>
+    <div class="leaf" id="leaf" aria-hidden="true">
+      <div class="leaf-face leaf-front">
+        <div class="page" id="leafFront"></div>
+        <div class="flip-shade"></div>
+      </div>
+      <div class="leaf-face leaf-back">
+        <div class="page" id="leafBack"></div>
+        <div class="flip-shade"></div>
+      </div>
+    </div>
+  </main>
+  <nav class="navbar" aria-label="지면 이동">
+    <div class="navinner">
+      <button class="navbtn" id="btnPrev" type="button"><span aria-hidden="true">◀</span> 이전 면</button>
+      <button class="navbtn navhome" id="btnHome" type="button">1면 목차</button>
+      <button class="navbtn" id="btnNext" type="button">다음 면 <span aria-hidden="true">▶</span></button>
+    </div>
+  </nav>
+  <div class="sr-only" id="live" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── 수록 기사 10건 (2026년 12월 보도 기준) ───────────── */
+  var ARTICLES = [
+    {
+      id:1, kicker:"스토브리그 · 단독", outlet:"머니투데이", outletShort:"머니투데이", date:"2026.12.18", dateShort:"12.18",
+      head:"노시환 307억 발동에 중견수 고민 깊어져…2년 차 오재원 ‘1옵션’ 낙점",
+      sub:"노시환 11년 307억 계약 발동…샐러리캡 압박 속 외부 FA 대신 ‘육성’ 카드",
+      url:"https://www.mt.co.kr/sports/2026/12/18/2026121716525266543",
+      paragraphs:[
+        "한화 이글스의 노시환이 잔류를 택하면서 내년부터 11년 총액 307억 원 규모의 비FA 다년계약이 발동된다. 그동안 미뤄졌던 큰 계약이 본격 가동되는 것과 동시에, 구단의 샐러리캡 운용에도 무거운 짐이 지워지게 됐다.",
+        "KBO가 발표한 올해 한화의 상위 40명 연봉 총액은 134억 2,938만 원이다. 샐러리캡 상한선 143억 9,723만 원까지 남은 여유는 9억 6,785만 원에 불과하다. 문제는 내년이다. 상한액이 151억 1,709만 원으로 오르더라도 노시환의 계약 발동이 겹치면 이를 넘길 우려가 있어, 구단은 외부 FA 김호령 영입에 소극적인 기류를 보이고 있다.",
+        "그래서 중견수 자리는 내부 자원으로 채우는 쪽에 무게가 실린다. 구단은 2026년 1라운더 오재원(19)을 주전 중견수 1옵션으로 육성할 계획이다. 오재원은 올해 7월 15경기에서 타율 0.438(48타수 21안타)에 10타점 14득점을 올리며 임팩트를 남겼다. 2년 차가 되는 오재원이 중견수에 자리 잡아야, 307억 원의 무게를 안은 타선도 숨을 돌릴 수 있다."
+      ],
+      stats:[
+        ["노시환 비FA 계약","11년 · 307억 원"],
+        ["올해 상위 40명 연봉","134억 2,938만 원"],
+        ["올해 샐러리캡 여유","9억 6,785만 원"],
+        ["내년 샐러리캡 상한","151억 1,709만 원"],
+        ["오재원 7월 타율","0.438 (48타수 21안타)"]
+      ]
+    },
+    {
+      id:2, kicker:"FA 시장", outlet:"OSEN·머니투데이", outletShort:"OSEN", date:"2026.12.18", dateShort:"12.18",
+      head:"‘골든글러브 포수’ 허인서 뒤 받칠 베테랑…FA 최재훈 협상 장기화 조짐",
+      sub:"허인서 첫 풀타임 마친 뒤 베테랑 백업 필요…B등급 보상·샐러리캡 변수",
+      url:"https://www.mt.co.kr/sports/2026/12/18/202612180646777589O",
+      paragraphs:[
+        "포수 골든글러브를 거머쥔 허인서가 주전 포수로 도약하며 신인왕과 골든글러브를 동시에 석권했지만, 첫 풀타임 시즌을 막 마친 만큼 그를 뒤에서 받쳐 줄 베테랑 포수가 필요하다는 목소리가 이어진다. 그런데도 구단과 만 37세 베테랑 최재훈의 FA 협상은 좀처럼 속도를 내지 못하고 있다.",
+        "최재훈은 2021년 5년 총액 54억 원에 잔류했던 선수로, 이번이 두 번째 FA다. B등급 FA로 분류돼 보상 규정도 변수다. 보호선수 25명 밖의 선수 1명과 연봉 100%, 또는 연봉 200%를 받는 조건이 걸려 있다.",
+        "여기에 샐러리캡 여력과 LG 박동원의 거취 등 시장 상황까지 맞물려 있다. 여러 변수가 겹친 만큼 최재훈의 협상은 연봉 계약 이후로 밀릴 가능성이 점쳐진다."
+      ],
+      stats:[
+        ["최재훈 나이","만 37세"],
+        ["2021년 잔류 계약","5년 · 54억 원"],
+        ["FA 등급","B등급"],
+        ["B등급 보상","보호선수 25명 외 1명 + 연봉 100% 또는 연봉 200%"]
+      ]
+    },
+    {
+      id:3, kicker:"마운드 진단", outlet:"스포츠동아", outletShort:"스포츠동아", date:"2026.12.17", dateShort:"12.17",
+      head:"결국 ‘1번’들이 살아나야 산다…문동주·김서현·정우주, 마운드 재건의 열쇠",
+      sub:"팀 ERA 5.26·9위로 추락한 2026…2022~2025 상위 지명 영건들이 2027 재건의 열쇠",
+      url:"https://sports.donga.com/sports/article/all/20261217/135217215/1",
+      paragraphs:[
+        "한화 마운드가 불과 1년 만에 1위에서 9위로 추락했다. 2025년 팀 평균자책점 3.55로 리그 1위에 오르며 19년 만에 한국시리즈에 진출했던 한화는, 2026년에는 팀 ERA 5.26으로 9위까지 내려앉았다. 선발 5.15, 불펜 5.40으로 어느 쪽도 버티지 못했다.",
+        "재건의 열쇠는 ‘1번’들이 쥐고 있다. 2022년 1차 지명 문동주(23)는 올해 어깨 부상으로 6경기에 그쳤고, 2022~2025년 상위 지명으로 모인 박준영(23), 김서현(22), 황준서(21), 정우주(20)도 꾸준함을 보여주지 못했다. 특히 2025년 33세이브를 거둔 김서현은 올해 제구 난조에 발목이 잡혔다.",
+        "결국 이들이 꾸준히 활약하느냐가 2027시즌 마운드 재건의 핵심이다. 구단은 상위 지명 영건들의 반등에 내년 시즌을 걸고 있다."
+      ],
+      stats:[
+        ["2025 팀 ERA","3.55 (1위)"],
+        ["2026 팀 ERA","5.26 (9위)"],
+        ["선발 / 불펜 ERA","5.15 / 5.40"],
+        ["문동주 2026 등판","6경기"],
+        ["김서현 2025 세이브","33세이브"]
+      ]
+    },
+    {
+      id:4, kicker:"외인 타자", outlet:"스포츠조선", outletShort:"스포츠조선", date:"2026.12.17", dateShort:"12.17",
+      head:"돌고 돌아 페라자냐, 하이 리스크 아웃맨이냐…외인 타자 장고의 속사정",
+      sub:"투수진은 왓슨·숄튼스·왕옌청으로 정리…수비형 중견수 난항에 페라자 카드 연말까지",
+      url:"https://www.sportschosun.com/baseball/2026-12-17/202612170100099600007668",
+      paragraphs:[
+        "외인 투수진은 정리됐지만, 외인 타자 한 자리는 여전히 주인을 찾지 못했다. 한화는 트로이 왓슨(100만 달러·최고 시속 157km)과 제시 숄튼스(87만 5,000달러), 아시아쿼터 왕옌청으로 투수진 구성을 마쳤다. 다만 왓슨은 팔꿈치 수술 이력이 있어 추가 메디컬 검사가 남아 있는 변수다.",
+        "타자 자리는 류지현 감독의 수비 강화 기조에 맞춰 수비형 중견수를 찾고 있지만 난관에 부딪혔다. 알렉 토마스가 아시아행을 거절한 데다, 제임스 아웃맨은 삼진율 41.8%라는 뚜렷한 약점을 안고 있다.",
+        "돌고 돌아 보류선수명단에 묶어 둔 요나단 페라자 쪽으로 시선이 갈 수도 있다. 페라자는 2026년 타율 0.289·20홈런·68타점·OPS 0.901을 기록했으나 후반기 부진과 베네수엘라 윈터리그 18경기 타율 0.262가 걸린다. 구단은 연말까지 재계약 가능성을 열어두고 장고를 이어갈 전망이다."
+      ],
+      stats:[
+        ["왓슨","100만 달러 · 최고 157km/h"],
+        ["숄튼스","87만 5,000달러"],
+        ["아웃맨 삼진율","41.8%"],
+        ["페라자 2026","0.289 · 20홈런 · 68타점 · OPS 0.901"],
+        ["페라자 윈터리그","18경기 타율 0.262"]
+      ]
+    },
+    {
+      id:5, kicker:"중심타선", outlet:"OSEN", outletShort:"OSEN", date:"2026.12.16", dateShort:"12.16",
+      head:"“시환이 ML 응원했는데, 남아서 든든” 강백호·노시환 중심타선 2년 차 기대",
+      sub:"FA 첫해 34홈런·118타점 강백호, 노시환 잔류 환영…4·5번 시너지 2년 차 기대",
+      url:"https://www.osen.co.kr/article/G1112923979",
+      paragraphs:[
+        "강백호가 노시환의 잔류를 반겼다. 4년 총액 100억 원의 FA 계약으로 이적한 첫해 131경기에서 타율 0.285·34홈런·118타점·OPS 0.883을 기록한 강백호는, 노시환의 메이저리그 포스팅이 불발되고 잔류가 확정되자 “아쉽지만 주축이 남아 마음 든든하다”고 환영했다.",
+        "노시환이 메이저리그 무대에 도전하는 모습은 응원했지만, 결국 함께 뛰게 된 쪽이 더 반갑다는 반응이다. “시환이 ML 응원했는데, 남아서 든든”이라는 말 그대로다.",
+        "두 사람은 내년에도 중심타선에서 나란히 선다. 강백호 4번·노시환 5번으로 이어지는 시너지가 2년 차를 맞아 더 기대되는 이유다."
+      ],
+      stats:[
+        ["강백호 2026","131경기 · 타율 0.285"],
+        ["홈런 · 타점","34홈런 · 118타점"],
+        ["OPS","0.883"],
+        ["FA 계약","4년 · 100억 원"]
+      ]
+    },
+    {
+      id:6, kicker:"골든글러브", outlet:"중앙일보", outletShort:"중앙일보", date:"2026.12.16", dateShort:"12.16",
+      head:"잘 키운 허인서, 잘 데려온 강백호…20년 만의 동반 골든글러브 경사",
+      sub:"허인서 303표·강백호 193표…2006년 류현진·이범호 이후 20년 만의 동반 수상",
+      url:"https://www.joongang.co.kr/article/25487978",
+      paragraphs:[
+        "한화가 20년 만에 골든글러브 동반 수상의 경사를 누렸다. 지난 8일 발표된 2026 KBO 골든글러브에서 허인서는 337표 중 303표로 포수 부문을, 강백호는 337표 중 193표로 지명타자 부문을 수상했다. 2006년 류현진·이범호 이후 20년 만의 동반 수상이다.",
+        "허인서는 130경기 타율 0.283·20홈런·79타점을 기록하며 신인왕·골든글러브·올스타 MVP·수비상 등을 휩쓸어 KBO 4관왕에 올랐다. 한화 포수로는 1989년 유승안 이후 37년 만의 골든글러브다.",
+        "강백호의 4년 100억 원 계약도 폭등한 FA 시장에서 가성비 최고의 계약으로 재평가되고 있다. 잘 키운 허인서와 잘 데려온 강백호가 한 팀에서 나란히 골든글러브를 받았다."
+      ],
+      stats:[
+        ["허인서 득표","303표 / 337표"],
+        ["강백호 득표","193표 / 337표"],
+        ["동반 수상","2006년 이후 20년 만"],
+        ["한화 포수 수상","1989년 유승안 이후 37년 만"],
+        ["허인서 2026","0.283 · 20홈런 · 79타점"]
+      ]
+    },
+    {
+      id:7, kicker:"스토브리그", outlet:"OSEN", outletShort:"OSEN", date:"2026.12.16", dateShort:"12.16",
+      head:"조용한 9위 한화…외부 FA 지갑 닫은 채 스토브리그 버틸 수 있나",
+      sub:"57승 4무 83패 9위…심우준·엄상백·강백호 여파로 샐러리캡 한계, 내부 단속 집중",
+      url:"https://www.osen.co.kr/article/G1112923691",
+      paragraphs:[
+        "2026시즌 9위(57승 4무 83패·승률 0.407)에 머문 한화 이글스가 조용한 겨울을 보내고 있다. 심우준(50억 원)·엄상백(78억 원)·강백호(100억 원) 등 최근 대형 계약의 여파로 샐러리캡 한계에 다다라, 올겨울 외부 FA 영입에 지갑을 닫은 상태다.",
+        "구단은 대신 내부 단속과 외인 투수 교체에 집중하고 있다. 불펜 박상원과의 재계약으로 내부 단속의 첫 단추를 꿰었고, 트로이 왓슨·제시 숄튼스·왕옌청으로 외인 투수진을 새로 꾸렸다.",
+        "문제는 경쟁 팀들의 전력 보강이다. SSG와 KIA가 힘을 보태는 사이, 한화가 이대로 스토브리그를 버틸 수 있을지, 내년 가을야구 경쟁력이 시험대에 올랐다."
+      ],
+      stats:[
+        ["2026 최종 순위","9위"],
+        ["전적","57승 4무 83패"],
+        ["승률","0.407"],
+        ["최근 대형 계약","심우준 50억 · 엄상백 78억 · 강백호 100억"]
+      ]
+    },
+    {
+      id:8, kicker:"류지현 호", outlet:"MBC뉴스·스포츠조선", outletShort:"MBC뉴스", date:"2026.12.15", dateShort:"12.15",
+      head:"“강백호도 수비한다” 류지현 신임 감독, 직접 글러브 끼고 수비 혁신 시동",
+      sub:"제15대 류지현 감독, 글러브 끼고 시범…강백호 “최고의 외야수가 되겠다”",
+      url:"https://imnews.imbc.com/replay/2026/nwdesk/article/10000510_37004.html",
+      paragraphs:[
+        "제15대 류지현 감독이 올겨울 가장 눈에 띄는 행보를 보이고 있다. 비활동 기간부터 직접 글러브를 끼고 수비 시범을 보이며 ‘행동하는 리더십’과 수비 재건을 강조하고 있다.",
+        "지명타자 골든글러브 수상자 강백호도 달라진다. 면담에서 “최고의 외야수가 되겠다”며 내년 스프링캠프에서 외야 수비 훈련을 예고한 것. ‘강백호도 수비한다’는 말이 나올 정도다.",
+        "류 감독은 정우주의 보직 혼란을 해소하고 문현빈·오재원과의 개별 면담도 긍정적으로 마치며 선수단 재정비를 서두르고 있다."
+      ],
+      stats:[
+        ["류지현 감독","제15대"],
+        ["강백호","2026 지명타자 골든글러브"],
+        ["개별 면담","정우주 · 문현빈 · 오재원"]
+      ]
+    },
+    {
+      id:9, kicker:"FA 계약", outlet:"스포츠동아", outletShort:"스포츠동아", date:"2026.12.13", dateShort:"12.13",
+      head:"총액 27억 원에 ‘10년 원클럽맨’ 박상원 잔류…불펜 재건 첫 단추",
+      sub:"박상원, 2+2년 최대 27억 원…474경기 원클럽맨 눈물의 잔류",
+      url:"https://sports.donga.com/sports/article/all/20261213/135190313/1",
+      paragraphs:[
+        "한화가 우완 불펜 박상원(32)과 11일 2+2년 최대 27억 원의 FA 계약을 체결했다. 계약금 4억 원, 연봉 총액 13억 원에 인센티브 10억 원이 붙는 구조다.",
+        "2017년 입단해 한화에서만 474경기를 뛴 박상원은 21승 19패 21세이브 79홀드 ERA 3.94를 기록한 ‘10년 원클럽맨’이다. 잔류를 확정한 그는 눈물의 소감을 전했다.",
+        "박상원의 재계약은 무너진 불펜을 재개편하는 첫 과제를 달성했다는 의미가 있다. 구단은 이를 시작으로 마운드 재건에 속도를 낼 계획이다."
+      ],
+      stats:[
+        ["계약 규모","2+2년 최대 27억 원"],
+        ["계약금","4억 원"],
+        ["연봉","13억 원"],
+        ["인센티브","10억 원"],
+        ["통산 기록","474경기 · ERA 3.94"]
+      ]
+    },
+    {
+      id:10, kicker:"코칭스태프", outlet:"구단 공식 발표", outletShort:"구단 발표", date:"2026.12.13", dateShort:"12.13",
+      head:"류지현 호 2027 코칭스태프 23명 확정…강인권 수석·김광삼 투수·장종훈 복귀",
+      sub:"1군 9명·퓨처스 7명·잔류군 5명·감독 2명…장종훈, 2020년 이후 잔류군 타격코치 복귀",
+      url:"https://hanwhaeagles.team/archive/2026-12-13",
+      paragraphs:[
+        "한화 이글스가 12월 9일 2027시즌 코칭스태프 구성을 완료했다. 1군 9명, 퓨처스 7명, 잔류군 5명, 감독 2명 등 모두 23명 규모다.",
+        "1군에는 강인권 수석코치를 비롯해 김광삼(전 LG) 투수코치, 정우람 불펜코치, 김강(전 KT) 타격코치, 진종길(전 NC) 3루/작전주루코치가 새로 합류했다.",
+        "영구결번 35번 장종훈이 2020년 이후 잔류군 타격코치로 복귀하고, 안영명 잔류군 퍼포먼스 코치도 영입됐다."
+      ],
+      stats:[
+        ["코칭스태프","총 23명"],
+        ["1군","9명"],
+        ["퓨처스","7명"],
+        ["잔류군","5명"],
+        ["감독","2명"]
+      ]
+    }
+  ];
+
+  var TOTAL = ARTICLES.length + 1; /* 0 = 1면 표지, 1~10 = 기사면 */
+  var cur = 0;
+  var flipping = false;
+  var flipTimer = null;
+  var justRead = {}; /* 이번 세션에서 새로 읽은 기사 → 도장 찍히는 애니메이션 */
+
+  var stage = document.getElementById("stage");
+  var pageCur = document.getElementById("pageCurrent");
+  var pageUnder = document.getElementById("pageUnder");
+  var leaf = document.getElementById("leaf");
+  var leafFront = document.getElementById("leafFront");
+  var leafBack = document.getElementById("leafBack");
+  var btnPrev = document.getElementById("btnPrev");
+  var btnHome = document.getElementById("btnHome");
+  var btnNext = document.getElementById("btnNext");
+  var live = document.getElementById("live");
+
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
+    });
+  }
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+  function reduceMotion(){
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  /* ── 읽음 표시: 기사별 개별 키(hanwha_news_read_1~10)만 사용 ── */
+  function readKey(id){ return "hanwha_news_read_" + id; }
+  function isRead(id){
+    try{
+      var v = localStorage.getItem(readKey(id));
+      return v !== null && v !== "0" && v !== "";
+    }catch(e){ return false; }
+  }
+  function markRead(id){
+    if(!id || id < 1 || id > ARTICLES.length) return;
+    try{ localStorage.setItem(readKey(id), "1"); }catch(e){ /* 저장소를 못 쓰는 환경이면 무시 */ }
+    justRead[id] = true;
+  }
+
+  /* ── 조각 그리기 ──────────────────────────────────── */
+  var EMBLEM =
+    '<svg class="emblem" viewBox="0 0 120 120" role="img" aria-label="한화 이글스 독수리·야구공 엠블럼">' +
+      '<circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="4"/>' +
+      '<circle cx="60" cy="60" r="49" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 3.5"/>' +
+      '<path d="M60 54 L33 33 L40 43 L22 36 L33 49 L13 48 L30 58 L16 63 L35 65 L24 75 L43 70 L39 82 L53 70 Z" fill="currentColor"/>' +
+      '<path d="M60 54 L87 33 L80 43 L98 36 L87 49 L107 48 L90 58 L104 63 L85 65 L96 75 L77 70 L81 82 L67 70 Z" fill="currentColor"/>' +
+      '<circle cx="60" cy="75" r="20" fill="#EFE6D2" stroke="currentColor" stroke-width="3.5"/>' +
+      '<path d="M47 64 C53 70 53 80 47 86" fill="none" stroke="#E04E18" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<path d="M73 64 C67 70 67 80 73 86" fill="none" stroke="#E04E18" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<path d="M49 67 l3.5 1.5 M50.5 72 l3.5 1.5 M50.5 77 l3.5 1.5 M49 82 l3 1.5" stroke="#E04E18" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M71 67 l-3.5 1.5 M69.5 72 l-3.5 1.5 M69.5 77 l-3.5 1.5 M71 82 l-3 1.5" stroke="#E04E18" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M60 44 L52 56 L56.5 56 L60 61 L63.5 56 L68 56 Z" fill="currentColor"/>' +
+    '</svg>';
+
+  function stampHTML(id, extraClass){
+    if(!isRead(id)) return "";
+    var cls = "stamp-read" + (justRead[id] ? " stamp-new" : "") + (extraClass ? " " + extraClass : "");
+    return '<span class="' + cls + '" aria-label="읽음">완독</span>';
+  }
+
+  function renderCover(){
+    var lead = ARTICLES[0];
+    var items = ARTICLES.slice(1).map(function(a){
+      var pageNo = a.id + 1;
+      return '<button class="idx-item" type="button" data-open="' + a.id + '" aria-label="' + pageNo + '면 기사: ' + esc(a.head) + (isRead(a.id) ? ' (읽음)' : '') + '">' +
+        '<span class="idx-top"><span class="idx-no">' + pageNo + '면</span><span class="idx-meta">' + esc(a.outletShort) + ' · ' + esc(a.dateShort) + '</span></span>' +
+        '<span class="idx-head">' + esc(a.head) + '</span>' +
+        stampHTML(a.id) +
+      '</button>';
+    }).join("");
+
+    return '' +
+    '<div class="page-inner cover">' +
+      '<header class="masthead">' +
+        '<div class="mh-top">' +
+          '<span>제1986호</span>' +
+          '<span class="mh-date">2026년 12월 19일 토요일</span>' +
+          '<span>정가 100원</span>' +
+        '</div>' +
+        '<div class="mh-main-row">' +
+          EMBLEM +
+          '<div class="mh-title">' +
+            '<h1>독수리 스포츠</h1>' +
+            '<p>한화이글스 호외</p>' +
+          '</div>' +
+          '<div class="stamp-extra" aria-hidden="true">호외<small>속보</small></div>' +
+        '</div>' +
+        '<div class="ticker">' +
+          '<b>◆ 속보</b> 노시환 잔류 확정…11년 총액 307억 계약 발동 &nbsp;<b>◆</b> 허인서·강백호 20년 만의 동반 골든글러브 &nbsp;<b>◆</b> 류지현 호 코칭스태프 23명 확정 &nbsp;<b>◆</b> 박상원 2+2년 최대 27억 원 잔류' +
+        '</div>' +
+      '</header>' +
+
+      '<div class="cover-grid">' +
+        '<section class="lead" aria-label="1면 머리기사">' +
+          '<div class="section-bar"><span>1면 · 오늘의 머리기사</span><span>TOP 1</span></div>' +
+          '<button class="lead-story" type="button" data-open="' + lead.id + '" aria-label="1번 기사: ' + esc(lead.head) + (isRead(lead.id) ? ' (읽음)' : '') + '">' +
+            '<span class="lead-kicker">' + esc(lead.kicker) + '</span>' +
+            '<span class="lead-headline">' + esc(lead.head) + '</span>' +
+            '<span class="lead-sub">' + esc(lead.sub) + '</span>' +
+            '<span class="lead-meta">' + esc(lead.outlet) + ' · ' + esc(lead.date) + ' <em>2면</em></span>' +
+            stampHTML(lead.id) +
+          '</button>' +
+        '</section>' +
+
+        '<section class="index" aria-label="지면 목차">' +
+          '<div class="section-bar"><span>2~11면 · 지면 목차</span><span>10건</span></div>' +
+          '<p class="index-note">기사 제목을 터치하면 신문이 넘어가며 기사가 펼쳐집니다.</p>' +
+          '<div class="index-grid">' + items + '</div>' +
+        '</section>' +
+      '</div>' +
+
+      '<aside class="adbox" aria-label="80년대풍 지면 광고: 스토브리그 기록 요약">' +
+        '<span class="ad-label">광고</span>' +
+        '<svg class="ad-ball" viewBox="0 0 40 40" aria-hidden="true">' +
+          '<circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="3"/>' +
+          '<path d="M9 10 C15 15 15 25 9 30" fill="none" stroke="currentColor" stroke-width="2"/>' +
+          '<path d="M31 10 C25 15 25 25 31 30" fill="none" stroke="currentColor" stroke-width="2"/>' +
+          '<path d="M11 13 l4 2 M12 18 l4 2 M12 23 l4 2 M11 27 l4 2 M29 13 l-4 2 M28 18 l-4 2 M28 23 l-4 2 M29 27 l-4 2" stroke="currentColor" stroke-width="1.5"/>' +
+        '</svg>' +
+        '<div class="ad-inner">' +
+          '<div class="ad-top">스포브레이크 · 스토브리그 기록 속보</div>' +
+          '<h3 class="ad-title">이 겨울, 숫자로 본 <em>한화</em></h3>' +
+          '<ul class="ad-list">' +
+            '<li><b>303표</b> 허인서, 337표 중 303표로 포수 골든글러브</li>' +
+            '<li><b>34홈런</b> 강백호, FA 첫해 34홈런·118타점</li>' +
+            '<li><b>474경기</b> 박상원, 한화에서만 뛴 원클럽맨</li>' +
+            '<li><b>27억 원</b> 박상원, 2+2년 최대 계약으로 잔류</li>' +
+          '</ul>' +
+          '<div class="ad-slogan">직구승부! 독수리 군단 2027 시즌 총력전</div>' +
+          '<div class="ad-small">본 지면 광고는 독수리 스포츠 편집국이 스토브리그 기록을 요약해 싣습니다 · 문의 100원</div>' +
+        '</div>' +
+      '</aside>' +
+
+      '<footer class="cover-foot">' +
+        
+        '<p class="foot-note">2026년 12월 19일 발행한 호외 지면입니다. 제목을 터치하거나 좌우로 스와이프해 종이를 넘기면 기사를 읽을 수 있습니다. 읽은 기사에는 완독 도장이 찍힙니다.</p>' +
+      '</footer>' +
+    '</div>';
+  }
+
+  function statHTML(stats){
+    var cells = stats.map(function(s){
+      return '<div class="stat"><dt>' + esc(s[0]) + '</dt><dd>' + esc(s[1]) + '</dd></div>';
+    }).join("");
+    return '<aside class="statbox" aria-label="핵심 수치"><h3>핵심 수치</h3><dl>' + cells + '</dl></aside>';
+  }
+
+  function renderArticle(a){
+    var pageNo = a.id + 1;
+    var ps = a.paragraphs;
+    var cut = Math.min(2, ps.length);
+    var body = ps.slice(0, cut).map(function(t, i){
+      return '<p' + (i === 0 ? ' class="lead-p"' : '') + '>' + esc(t) + '</p>';
+    }).join("");
+    body += statHTML(a.stats);
+    body += ps.slice(cut).map(function(t){ return '<p>' + esc(t) + '</p>'; }).join("");
+
+    return '' +
+    '<div class="page-inner article">' +
+      '<div class="runhead">' +
+        '<span>독수리 스포츠</span>' +
+        '<span>독수리 스포츠 · 제1986호</span>' +
+        '<span class="rh-num">' + pageNo + '면</span>' +
+      '</div>' +
+      '<article>' +
+        '<p class="kicker">■ ' + esc(a.kicker) + '</p>' +
+        '<h2 class="art-head">' + esc(a.head) + '</h2>' +
+        '<p class="art-sub">' + esc(a.sub) + '</p>' +
+        '<div class="byline">' +
+          '<b>' + esc(a.outlet) + '</b>' +
+          '<span>·</span>' +
+          '<span>' + esc(a.date) + '</span>' +
+          '<span class="by-page">' + pageNo + '면 · 제1986호</span>' +
+        '</div>' +
+        '<div class="art-body">' + body + '</div>' +
+        '<a class="source-link" href="' + esc(a.url) + '" rel="noopener">' +
+          '<span>원문 기사 보기 — ' + esc(a.outlet) + ' <em>' + esc(a.date) + '</em></span>' +
+          '<span class="src-arrow" aria-hidden="true">→</span>' +
+        '</a>' +
+        '<div class="art-end" aria-hidden="true">◆ ◆ ◆</div>' +
+      '</article>' +
+      '<div class="folios">' + pageNo + '면</div>' +
+    '</div>';
+  }
+
+  function renderPage(idx){
+    if(idx === 0) return renderCover();
+    return renderArticle(ARTICLES[idx - 1]);
+  }
+
+  /* ── 지면 이동과 종이 넘김 ────────────────────────── */
+  function pageLabel(idx){
+    if(idx === 0) return "1면 표지";
+    return (idx + 1) + "면 기사";
+  }
+
+  function updateNav(){
+    btnPrev.disabled = flipping || cur === 0;
+    btnNext.disabled = flipping || cur === TOTAL - 1;
+    btnHome.disabled = flipping || cur === 0;
+    live.textContent = pageLabel(cur);
+  }
+
+  function paintCurrent(){
+    pageCur.innerHTML = renderPage(cur);
+    pageCur.scrollTop = 0;
+    if(cur === 0) justRead = {}; /* 표지 도장은 처음 한 번만 찍히는 애니메이션 */
+    updateNav();
+  }
+
+  function finishFlip(target){
+    if(flipTimer){ clearTimeout(flipTimer); flipTimer = null; }
+    cur = target;
+    leaf.className = "leaf";
+    pageCur.classList.remove("is-covered");
+    pageCur.innerHTML = renderPage(target);
+    pageCur.scrollTop = 0;
+    if(target === 0) justRead = {};
+    pageUnder.innerHTML = "";
+    flipping = false;
+    updateNav();
+  }
+
+  function navigate(target){
+    target = Math.max(0, Math.min(TOTAL - 1, target));
+    if(flipping || target === cur) return;
+
+    if(target >= 1) markRead(target);
+
+    if(reduceMotion()){
+      cur = target;
+      paintCurrent();
+      return;
+    }
+
+    flipping = true;
+    updateNav();
+
+    var forward = target > cur;
+
+    pageUnder.innerHTML = renderPage(target);
+    pageUnder.scrollTop = 0;
+
+    leafFront.innerHTML = renderPage(cur);
+    leafFront.scrollTop = pageCur.scrollTop;
+
+    leafBack.innerHTML = renderPage(target);
+    leafBack.scrollTop = 0;
+
+    /* 닫힌 잎 클래스를 지웠다가 다시 붙여 애니메이션을 처음부터 시작 */
+    leaf.className = "leaf";
+    void leaf.offsetWidth;
+    leaf.className = "leaf " + (forward ? "flip-next" : "flip-prev");
+
+    pageCur.classList.add("is-covered");
+
+    var onEnd = function(e){
+      if(e.target !== leaf) return;
+      leaf.removeEventListener("animationend", onEnd);
+      if(flipping) finishFlip(target);
+    };
+    leaf.addEventListener("animationend", onEnd);
+    flipTimer = setTimeout(function(){
+      leaf.removeEventListener("animationend", onEnd);
+      if(flipping) finishFlip(target);
+    }, 1500);
+  }
+
+  /* ── 입력: 표지 기사 터치 ─────────────────────────── */
+  stage.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("[data-open]") : null;
+    if(!btn) return;
+    var id = parseInt(btn.getAttribute("data-open"), 10);
+    if(!isNaN(id)) navigate(id);
+  });
+
+  /* ── 입력: 버튼 ───────────────────────────────────── */
+  btnPrev.addEventListener("click", function(){ navigate(cur - 1); });
+  btnNext.addEventListener("click", function(){ navigate(cur + 1); });
+  btnHome.addEventListener("click", function(){ navigate(0); });
+
+  /* ── 입력: 키보드 방향키 ──────────────────────────── */
+  document.addEventListener("keydown", function(e){
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if(tag === "input" || tag === "textarea" || tag === "select") return;
+    if(e.key === "ArrowRight" || e.key === "PageDown"){
+      e.preventDefault();
+      navigate(cur + 1);
+    }else if(e.key === "ArrowLeft" || e.key === "PageUp"){
+      e.preventDefault();
+      navigate(cur - 1);
+    }else if(e.key === "Home"){
+      e.preventDefault();
+      navigate(0);
+    }
+  });
+
+  /* ── 입력: 좌우 스와이프(터치·마우스 드래그) ──────── */
+  var drag = null;
+  stage.addEventListener("pointerdown", function(e){
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    if(flipping) return;
+    drag = { x:e.clientX, y:e.clientY, t:Date.now(), id:e.pointerId };
+  });
+  stage.addEventListener("pointerup", function(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x;
+    var dy = e.clientY - drag.y;
+    var dt = Date.now() - drag.t;
+    drag = null;
+    if(flipping) return;
+    if(Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 900){
+      if(dx < 0) navigate(cur + 1);
+      else navigate(cur - 1);
+    }
+  });
+  stage.addEventListener("pointercancel", function(){ drag = null; });
+
+  /* ── 시작: 저장값은 읽기만 하고 덮어쓰지 않는다 ───── */
+  paintCurrent();
+  justRead = {}; /* 시작 직후 표지의 도장은 애니메이션 없이 그대로 보이게 */
+})();
+</script>
+</body>
+</html>
