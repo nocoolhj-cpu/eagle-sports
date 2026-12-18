@@ -400,6 +400,63 @@ button{ font:inherit; color:inherit; }
 .source-link em{ font-style:normal; font-family:var(--f-num); font-size:11px; color:var(--ink-faint); }
 .source-link .src-arrow{ font-family:var(--f-cond); font-size:22px; line-height:1; color:var(--orange-ink); }
 
+/* ── 독자 감정표현 이모티콘 상자(80년대 신문 컷아웃) ── */
+.reactbox{
+  position:relative; margin-top:18px; padding:14px 12px 10px;
+  border:2.5px dashed var(--ink);
+  background:
+    repeating-linear-gradient(0deg, rgba(70,52,20,.035) 0 1px, transparent 1px 4px),
+    var(--paper-hi);
+}
+.reactbox::before{
+  content:""; position:absolute; inset:4px; border:1px solid var(--rule); pointer-events:none;
+}
+.react-head{
+  position:relative; z-index:1; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 8px;
+  margin-bottom:9px; padding-bottom:5px; border-bottom:1px dashed var(--rule-soft);
+}
+.react-title{
+  font-family:var(--f-sign); font-size:15px; letter-spacing:.12em; color:var(--orange-ink);
+}
+.react-hint{
+  font-family:var(--f-num); font-size:10px; letter-spacing:.02em; color:var(--ink-faint); text-align:right;
+}
+.react-grid{
+  position:relative; z-index:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+}
+.react-btn{
+  display:flex; align-items:center; gap:6px; min-height:52px; min-width:0;
+  padding:7px 9px; cursor:pointer; touch-action:manipulation; text-align:left;
+  font-family:var(--f-sign); font-size:15px; letter-spacing:.01em; line-height:1.1;
+  color:var(--ink); background:var(--paper);
+  border:2px solid var(--ink); border-radius:2px; box-shadow:2px 2px 0 var(--ink);
+}
+.react-btn:active{ transform:translate(2px,2px); box-shadow:none; }
+.react-btn.is-on{
+  background:var(--orange-ink); color:var(--paper); border-color:var(--ink);
+  box-shadow:2px 2px 0 var(--ink);
+}
+.react-btn.is-on:active{ transform:none; }
+.react-btn[data-pending="1"]{ opacity:.7; }
+.react-emoji{ flex:0 0 auto; font-size:20px; line-height:1; }
+.react-label{ flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.react-count{
+  flex:0 0 auto; min-width:1.6em; text-align:right;
+  font-family:var(--f-cond),"JetBrains Mono",monospace; font-weight:700; font-size:20px; line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.react-msg{
+  position:relative; z-index:1; margin:9px 0 0; min-height:1.5em;
+  font-family:var(--f-body); font-size:12.5px; line-height:1.5; color:var(--ink-soft); text-align:center;
+}
+.react-msg.is-pop{ animation:reactMsgPop .28s ease-out both; }
+@keyframes reactMsgPop{ 0%{ transform:translateY(3px); opacity:.2; } 100%{ transform:none; opacity:1; } }
+
+.legal-note{
+  margin:14px 2px 0; padding-top:8px; border-top:1px dashed var(--rule-soft);
+  font-family:var(--f-body); font-size:12.5px; line-height:1.6; color:var(--ink-soft); word-break:keep-all;
+}
+
 .art-end{ margin:18px 0 4px; text-align:center; color:var(--ink-faint); font-size:13px; letter-spacing:.6em; }
 .folios{
   display:flex; justify-content:center; align-items:center; gap:10px;
@@ -458,6 +515,7 @@ button{ font:inherit; color:inherit; }
   .statbox{ margin:2px 0 16px; }
   .statbox .stat{ padding:10px 12px; }
   .statbox dd{ font-size:23px; }
+  .react-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); }
   .navbar .navinner{ padding-top:10px; }
 }
 @media (min-width:1024px){
@@ -662,10 +720,10 @@ button{ font:inherit; color:inherit; }
       ]
     },
     {
-      id:10, kicker:"코칭스태프", outlet:"구단 공식 발표", outletShort:"구단 발표", date:"2026.12.13", dateShort:"12.13",
+      id:10, kicker:"코칭스태프", outlet:"구단 공식 발표", outletShort:"구단 발표", date:"2026.12.09", dateShort:"12.09",
       head:"류지현 호 2027 코칭스태프 23명 확정…강인권 수석·김광삼 투수·장종훈 복귀",
       sub:"1군 9명·퓨처스 7명·잔류군 5명·감독 2명…장종훈, 2020년 이후 잔류군 타격코치 복귀",
-      url:"https://hanwhaeagles.team/archive/2026-12-13",
+      url:"https://www.hanwhaeagles.co.kr/FA/CN/PCFACN02.do?id=1899",
       paragraphs:[
         "한화 이글스가 12월 9일 2027시즌 코칭스태프 구성을 완료했다. 1군 9명, 퓨처스 7명, 잔류군 5명, 감독 2명 등 모두 23명 규모다.",
         "1군에는 강인권 수석코치를 비롯해 김광삼(전 LG) 투수코치, 정우람 불펜코치, 김강(전 KT) 타격코치, 진종길(전 NC) 3루/작전주루코치가 새로 합류했다.",
@@ -680,6 +738,20 @@ button{ font:inherit; color:inherit; }
       ]
     }
   ];
+
+  var LEGAL_NOTE = "※ 본 지면은 비공식 팬 뉴스 요약 페이지이며 한화이글스 구단 공식 사이트가 아닙니다. 기사 저작권은 각 언론사에 있으며 원문 링크로 연결됩니다.";
+
+  /* ── 감정표현 이모티콘 4종 + 외부 카운터(abacus.jasoncameron.dev) ── */
+  var REACTIONS = [
+    { key:"fire", emoji:"🔥", label:"응원해요" },
+    { key:"good", emoji:"👍", label:"굿뉴스" },
+    { key:"wow",  emoji:"😮", label:"놀라워요" },
+    { key:"sad",  emoji:"😭", label:"아쉬워요" }
+  ];
+  var REACT_NS = "eagle-sports-nocoolhj";
+  var REACT_API = "https://abacus.jasoncameron.dev";
+  var REACT_TIMEOUT = 3500;
+  var countCache = {}; /* "id_emo" → 마지막으로 확인한 카운트 */
 
   var TOTAL = ARTICLES.length + 1; /* 0 = 1면 표지, 1~10 = 기사면 */
   var cur = 0;
@@ -720,6 +792,148 @@ button{ font:inherit; color:inherit; }
     if(!id || id < 1 || id > ARTICLES.length) return;
     try{ localStorage.setItem(readKey(id), "1"); }catch(e){ /* 저장소를 못 쓰는 환경이면 무시 */ }
     justRead[id] = true;
+  }
+
+  /* ── 감정표현: 저장 키·카운트·외부 카운터 통신 ──────── */
+  function reactApiKey(id, emo){ return "art-" + id + "-" + emo; }
+  function reactDoneKey(id, emo){ return "hanwha_news_react_" + id + "_" + emo; }
+  function reactLocalKey(id, emo){ return "hanwha_news_local_cnt_" + id + "_" + emo; }
+  function isReacted(id, emo){
+    try{
+      var v = localStorage.getItem(reactDoneKey(id, emo));
+      return v !== null && v !== "0" && v !== "";
+    }catch(e){ return false; }
+  }
+  function saveReacted(id, emo){
+    try{ localStorage.setItem(reactDoneKey(id, emo), "1"); }catch(e){ /* 저장소를 못 쓰는 환경이면 무시 */ }
+  }
+  function getLocalCnt(id, emo){
+    try{
+      var v = parseInt(localStorage.getItem(reactLocalKey(id, emo)), 10);
+      return isNaN(v) || v < 0 ? 0 : v;
+    }catch(e){ return 0; }
+  }
+  function setLocalCnt(id, emo, n){
+    try{ localStorage.setItem(reactLocalKey(id, emo), String(n)); }catch(e){ /* 무시 */ }
+  }
+  function cachedCnt(id, emo){
+    var k = id + "_" + emo;
+    return Object.prototype.hasOwnProperty.call(countCache, k) ? countCache[k] : 0;
+  }
+  function reactApiGet(url){
+    return new Promise(function(resolve, reject){
+      var settled = false;
+      var timer = setTimeout(function(){
+        if(settled) return;
+        settled = true;
+        reject(new Error("timeout"));
+      }, REACT_TIMEOUT);
+      function finish(err, val){
+        if(settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if(err) reject(err); else resolve(val);
+      }
+      if(typeof fetch !== "function"){ finish(new Error("no fetch")); return; }
+      try{
+        fetch(url, { method:"GET", cache:"no-store" }).then(function(res){
+          return res.text().then(function(text){
+            var body = null;
+            try{ body = JSON.parse(text); }catch(e){ body = null; }
+            finish(null, { ok:res.ok, status:res.status, body:body });
+          });
+        }).catch(function(err){ finish(err || new Error("fetch failed")); });
+      }catch(err){ finish(err || new Error("fetch threw")); }
+    });
+  }
+  function readCountValue(res){
+    if(res && res.body && typeof res.body.value === "number" && isFinite(res.body.value)) return res.body.value;
+    if(res && (res.status === 404 || (res.body && typeof res.body.error === "string" && /not found/i.test(res.body.error)))) return 0;
+    return null;
+  }
+  function paintReactCount(root, id, emo, n){
+    var btns = root.querySelectorAll('.react-btn[data-react-id="' + id + '"][data-emo="' + emo + '"]');
+    for(var i = 0; i < btns.length; i++){
+      var c = btns[i].querySelector(".react-count");
+      if(c){ c.textContent = String(n); c.setAttribute("aria-label", n + "개"); }
+    }
+  }
+  function markReacted(root, id, emo){
+    var btns = root.querySelectorAll('.react-btn[data-react-id="' + id + '"][data-emo="' + emo + '"]');
+    for(var i = 0; i < btns.length; i++){
+      btns[i].classList.add("is-on");
+      btns[i].setAttribute("aria-pressed", "true");
+    }
+  }
+  function setReactMsg(root, text){
+    var m = root.querySelector(".react-msg");
+    if(!m) return;
+    m.textContent = text;
+    m.classList.remove("is-pop");
+    void m.offsetWidth;
+    m.classList.add("is-pop");
+  }
+  function loadReactionCounts(root, id){
+    if(!root) return;
+    REACTIONS.forEach(function(r){
+      var url = REACT_API + "/get/" + REACT_NS + "/" + reactApiKey(id, r.key);
+      reactApiGet(url).then(function(res){
+        var n = readCountValue(res);
+        if(n === null) throw new Error("bad get response");
+        return n;
+      }).then(function(n){
+        countCache[id + "_" + r.key] = n;
+        paintReactCount(root, id, r.key, n);
+      }).catch(function(){
+        /* 피클 미니앱처럼 외부 네트워크가 막힌 환경: 에러 없이 로컬 카운트로 조용히 폴백 */
+        var local = getLocalCnt(id, r.key);
+        if(local > 0){
+          countCache[id + "_" + r.key] = local;
+          paintReactCount(root, id, r.key, local);
+        }
+      });
+    });
+  }
+  function onReactClick(btn){
+    var id = parseInt(btn.getAttribute("data-react-id"), 10);
+    var emo = btn.getAttribute("data-emo");
+    var root = btn.closest ? btn.closest(".reactbox") : null;
+    if(!id || !emo || !root) return;
+    var def = null;
+    for(var i = 0; i < REACTIONS.length; i++){ if(REACTIONS[i].key === emo){ def = REACTIONS[i]; break; } }
+    if(!def) return;
+
+    if(isReacted(id, emo)){
+      markReacted(root, id, emo);
+      setReactMsg(root, def.emoji + " " + def.label + " — 이미 참여했어요. 한 기사에 이모지마다 한 번씩 누를 수 있습니다.");
+      return;
+    }
+    if(btn.getAttribute("data-pending") === "1") return;
+    btn.setAttribute("data-pending", "1");
+
+    var url = REACT_API + "/hit/" + REACT_NS + "/" + reactApiKey(id, emo);
+    reactApiGet(url).then(function(res){
+      var n = (res && res.body && typeof res.body.value === "number" && isFinite(res.body.value)) ? res.body.value : null;
+      if(n === null) throw new Error("bad hit response");
+      return n;
+    }).then(function(n){
+      btn.removeAttribute("data-pending");
+      saveReacted(id, emo);
+      countCache[id + "_" + emo] = n;
+      paintReactCount(root, id, emo, n);
+      markReacted(root, id, emo);
+      setReactMsg(root, def.emoji + " " + def.label + "! 마음 담아 한 표 남겼어요.");
+    }).catch(function(){
+      /* 외부 카운터에 닿지 못하면 에러 없이 localStorage 카운트로 조용히 폴백 */
+      btn.removeAttribute("data-pending");
+      var local = getLocalCnt(id, emo) + 1;
+      setLocalCnt(id, emo, local);
+      saveReacted(id, emo);
+      countCache[id + "_" + emo] = local;
+      paintReactCount(root, id, emo, local);
+      markReacted(root, id, emo);
+      setReactMsg(root, def.emoji + " " + def.label + "! 마음 담아 한 표 남겼어요.");
+    });
   }
 
   /* ── 조각 그리기 ──────────────────────────────────── */
@@ -817,8 +1031,8 @@ button{ font:inherit; color:inherit; }
       '</aside>' +
 
       '<footer class="cover-foot">' +
-        
         '<p class="foot-note">2026년 12월 19일 발행한 호외 지면입니다. 제목을 터치하거나 좌우로 스와이프해 종이를 넘기면 기사를 읽을 수 있습니다. 읽은 기사에는 완독 도장이 찍힙니다.</p>' +
+        '<p class="legal-note">' + LEGAL_NOTE + '</p>' +
       '</footer>' +
     '</div>';
   }
@@ -828,6 +1042,23 @@ button{ font:inherit; color:inherit; }
       return '<div class="stat"><dt>' + esc(s[0]) + '</dt><dd>' + esc(s[1]) + '</dd></div>';
     }).join("");
     return '<aside class="statbox" aria-label="핵심 수치"><h3>핵심 수치</h3><dl>' + cells + '</dl></aside>';
+  }
+
+  function reactBoxHTML(a){
+    var btns = REACTIONS.map(function(r){
+      var on = isReacted(a.id, r.key);
+      var n = cachedCnt(a.id, r.key);
+      return '<button class="react-btn' + (on ? ' is-on' : '') + '" type="button" data-react-id="' + a.id + '" data-emo="' + r.key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="react-emoji" aria-hidden="true">' + r.emoji + '</span>' +
+        '<span class="react-label">' + r.label + '</span>' +
+        '<span class="react-count" data-count="' + r.key + '" aria-label="' + n + '개">' + n + '</span>' +
+      '</button>';
+    }).join("");
+    return '<section class="reactbox" aria-label="감정표현 이모티콘">' +
+      '<div class="react-head"><span class="react-title">독자 감정표현</span><span class="react-hint">한 기사에 이모지마다 한 번씩</span></div>' +
+      '<div class="react-grid">' + btns + '</div>' +
+      '<p class="react-msg" role="status" aria-live="polite">이모지를 누르면 이 기사에 대한 마음이 집계됩니다.</p>' +
+    '</section>';
   }
 
   function renderArticle(a){
@@ -862,7 +1093,9 @@ button{ font:inherit; color:inherit; }
           '<span>원문 기사 보기 — ' + esc(a.outlet) + ' <em>' + esc(a.date) + '</em></span>' +
           '<span class="src-arrow" aria-hidden="true">→</span>' +
         '</a>' +
+        reactBoxHTML(a) +
         '<div class="art-end" aria-hidden="true">◆ ◆ ◆</div>' +
+        '<p class="legal-note">' + LEGAL_NOTE + '</p>' +
       '</article>' +
       '<div class="folios">' + pageNo + '면</div>' +
     '</div>';
@@ -891,6 +1124,7 @@ button{ font:inherit; color:inherit; }
     pageCur.scrollTop = 0;
     if(cur === 0) justRead = {}; /* 표지 도장은 처음 한 번만 찍히는 애니메이션 */
     updateNav();
+    if(cur >= 1 && ARTICLES[cur - 1]) loadReactionCounts(pageCur, ARTICLES[cur - 1].id);
   }
 
   function finishFlip(target){
@@ -904,6 +1138,7 @@ button{ font:inherit; color:inherit; }
     pageUnder.innerHTML = "";
     flipping = false;
     updateNav();
+    if(target >= 1 && ARTICLES[target - 1]) loadReactionCounts(pageCur, ARTICLES[target - 1].id);
   }
 
   function navigate(target){
@@ -951,8 +1186,13 @@ button{ font:inherit; color:inherit; }
     }, 1500);
   }
 
-  /* ── 입력: 표지 기사 터치 ─────────────────────────── */
+  /* ── 입력: 표지 기사 터치 · 감정표현 버튼 ─────────── */
   stage.addEventListener("click", function(e){
+    var rb = e.target.closest ? e.target.closest(".react-btn") : null;
+    if(rb){
+      if(!flipping && pageCur.contains(rb)) onReactClick(rb);
+      return;
+    }
     var btn = e.target.closest ? e.target.closest("[data-open]") : null;
     if(!btn) return;
     var id = parseInt(btn.getAttribute("data-open"), 10);
