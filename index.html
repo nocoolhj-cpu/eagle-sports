@@ -250,6 +250,42 @@ button{ font:inherit; color:inherit; }
 }
 .stamp-extra small{ display:block; font-size:7.5px; letter-spacing:.14em; text-align:center; margin-top:1px; }
 
+/* ── 1면 호수 선택 바(호수 아카이브) ─────────────── */
+.issue-bar{
+  display:flex; gap:6px; align-items:stretch;
+  margin:0 0 4px; padding:3px 0 7px;
+  border-top:1px solid var(--rule-soft);
+}
+.issue-tab{
+  position:relative; flex:1 1 0; min-width:0; min-height:44px;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:1px 4px;
+  padding:6px 8px; cursor:pointer; touch-action:manipulation; text-align:center;
+  font-family:var(--f-sign); font-size:clamp(11.5px,3.3vw,14px); line-height:1.25; letter-spacing:.02em;
+  color:var(--ink); background:var(--paper-hi);
+  border:2px solid var(--ink); border-radius:2px; box-shadow:2px 2px 0 var(--ink);
+  word-break:keep-all;
+}
+.issue-tab:active{ transform:translate(2px,2px); box-shadow:none; }
+.issue-tab.is-active{
+  background:var(--orange); color:var(--on-orange);
+  border-color:var(--orange-deep); box-shadow:2px 2px 0 var(--on-orange);
+}
+.issue-tab.is-active:active{ transform:none; }
+.issue-tab .it-label{ min-width:0; }
+.issue-tab .it-tag{
+  font-family:var(--f-num); font-weight:700; font-size:.82em; letter-spacing:0;
+  padding:1px 4px; border:1px solid currentColor; border-radius:2px; line-height:1.15;
+}
+.issue-enter{ animation:issueIn .34s ease-out both; }
+@keyframes issueIn{ 0%{ opacity:.25; transform:translateY(8px); } 100%{ opacity:1; transform:none; } }
+@media (min-width:760px){
+  .issue-tab{ font-size:15px; padding:8px 12px; }
+  .issue-tab .it-tag{ font-size:12px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .issue-enter{ animation:none; }
+}
+
 .ticker{
   display:block; padding:6px 2px 7px; border-top:1px solid var(--rule-soft);
   font-family:var(--f-sign); font-size:12.5px; line-height:1.55; letter-spacing:.02em;
@@ -635,8 +671,238 @@ button{ font:inherit; color:inherit; }
 (function(){
   "use strict";
 
-  /* ── 수록 기사 10건 (2026년 12월 보도 기준) ───────────── */
-  var ARTICLES = [
+  /* ── 호수 아카이브: 제2호(최신 · KBO 야구 특집) · 제1호(창간호 · 한화이글스 특집) ── */
+  var ISSUES = [
+    {
+      no: 2,
+      issueNo: "제2호",
+      tabLabel: "제2호 · KBO 특집",
+      latest: true,
+      subtitle: "KBO 야구 특집",
+      stampBig: "특집",
+      stampSmall: "제2호",
+      footNote: "2026년 12월 19일 발행한 제2호 KBO 야구 특집 지면입니다. 제목을 터치하거나 좌우로 스와이프해 종이를 넘기면 기사를 읽을 수 있습니다. 읽은 기사에는 완독 도장이 찍힙니다.",
+      refreshPrompt: "KBO 야구 최신 뉴스 다시 긁어와서 독수리 스포츠 제2호 업데이트해줘",
+      ticker: "<b>◆ 속보</b> 사상 첫 FA 1,000억 시대 눈앞…FA 총액 879억 돌파 &nbsp;<b>◆</b> 삼성, 우완 마타 90만 달러 영입 &nbsp;<b>◆</b> KIA 네일 20만 달러 자진 삭감 &nbsp;<b>◆</b> 키움, 함덕주 2년 12억 영입",
+      ad: {
+        top: "스포브레이크 · KBO 스토브리그 기록 속보",
+        title: "이 겨울, 숫자로 본 <em>KBO</em>",
+        list: [
+          ["879억", "FA 계약 총액…사상 첫 1,000억 원 시대 눈앞"],
+          ["401억", "SSG, 이번 겨울 FA 투자 1위"],
+          ["308억", "구자욱, SSG와 8년 총액 계약"],
+          ["60억 6,538만", "2027년 경쟁균형세 하한액 도입"]
+        ],
+        slogan: "정규리그 144경기! 2027 KBO 총력전",
+        small: "본 지면 광고는 독수리 스포츠 편집국이 스토브리그 기록을 요약해 싣습니다 · 문의 100원"
+      },
+      articles: [
+    {
+      id:"iss2-art1", kicker:"FA 시장 · 대기록", outlet:"엑스포츠뉴스", outletShort:"엑스포츠뉴스", date:"2026.12.19", dateShort:"12.19",
+      head:"사상 첫 ‘FA 1,000억 시대’ 눈앞…SSG 401억·삼성 209억, LG·NC·롯데는 ‘0원’",
+      sub:"두산 정수빈 4년 최대 44억 재계약…FA 총액 879억 돌파, 남은 10명 계약 시 1999년 제도 도입 후 첫 1,000억 시대",
+      url:"https://www.xportsnews.com/article/2230337",
+      paragraphs:[
+        "두산 내야수 정수빈이 4년 최대 44억 원에 재계약하며 프로야구 자유계약(FA) 시장이 사상 첫 ‘1,000억 원 시대’를 눈앞에 두게 됐다. 올겨울 FA 계약 총액은 이날 현재 879억 원을 넘어섰고, 비FA 다년계약과 옵트아웃을 포함하면 959억 원에 이른다. 1999년 FA 제도 도입 이후 한 해 계약 총액이 1,000억 원을 넘어선 적은 아직 한 번도 없다.",
+        "남은 FA 10명이 계약을 마치면 사상 첫 1,000억 원 돌파가 확실시된다. 구단별 지출 격차도 뚜렷하다. SSG가 401억 원으로 가장 앞서고 삼성 209억 원, KIA 125억 원이 뒤를 잇는다. 반면 LG와 NC, 롯데는 아직 FA 시장에서 한 푼도 쓰지 않고 있다.",
+        "정수빈의 재계약으로 두산도 지갑을 열었다. 시장 관계자들은 남은 선수들의 몸값이 더 오를 수 있다며, 올겨울 스토브리그가 역대 최대 규모의 ‘돈 잔치’로 기록될 것으로 보고 있다."
+      ],
+      stats:[
+        ["FA 계약 총액","879억 원 돌파"],
+        ["비FA·옵트아웃 포함","959억 원"],
+        ["SSG 투자","401억 원"],
+        ["삼성 / KIA","209억 원 / 125억 원"],
+        ["LG·NC·롯데","아직 0원"]
+      ]
+    },
+    {
+      id:"iss2-art2", kicker:"외인 영입 · 삼성", outlet:"연합뉴스", outletShort:"연합뉴스", date:"2026.12.18", dateShort:"12.18",
+      head:"삼성, NPB 요미우리 출신 우완 브라이언 마타 90만 달러 영입…외인 구성 완료",
+      sub:"페덱 공백 메울 베네수엘라 우완…NPB 1군 34이닝 ERA 2.65, 후라도·디아즈·오러클린에 이어 2연패 도전 전력 완성",
+      url:"https://www.yna.co.kr/view/AKR20261218133800007",
+      paragraphs:[
+        "한국시리즈 우승팀 삼성이 페덱의 공백을 메울 외국인 투수로 베네수엘라 출신 우완 브라이언 마타를 영입했다. 18일 구단에 따르면 마타와는 최대 90만 달러 조건에 계약을 마쳤다. 일본프로야구(NPB) 요미우리에서 뛴 마타는 1군에서 34이닝을 던져 평균자책점 2.65를 기록했다.",
+        "삼성은 앞서 후라도(170만 달러)와 재계약하고 디아즈(140만 달러), 오러클린(20만 달러)을 품에 안았다. 여기에 마타까지 더하며 외국인 선수 구성을 모두 마쳤다.",
+        "우승 전력의 핵심이었던 페덱이 빠진 자리를 메운 만큼, 삼성은 2연패 도전의 퍼즐을 완성했다는 평가다. 구단은 마타가 선발진의 한 축을 맡아줄 것으로 기대하고 있다."
+      ],
+      stats:[
+        ["마타 계약","최대 90만 달러"],
+        ["NPB 1군 성적","34이닝 · ERA 2.65"],
+        ["후라도","170만 달러"],
+        ["디아즈","140만 달러"],
+        ["오러클린","20만 달러"]
+      ]
+    },
+    {
+      id:"iss2-art3", kicker:"FA 보상 · LG", outlet:"MBC 뉴스", outletShort:"MBC 뉴스", date:"2026.12.18", dateShort:"12.18",
+      head:"LG, KIA로 떠난 홍창기 보상선수로 내야수 박민 지명…보상금 10억 4천만원",
+      sub:"4년 100억 KIA 이적 홍창기 대가…2020년 2차 1라운더 박민, 내야 전 포지션 소화·상무 2년 연속 3할 잠재력",
+      url:"https://imnews.imbc.com/news/2026/sports/article/10001592_36946.html",
+      paragraphs:[
+        "LG 트윈스가 KIA 타이거즈로 떠난 홍창기의 보상선수로 내야수 박민을 지명했다. 18일 LG는 보상금 10억 4,000만 원과 함께 박민을 받기로 했다고 밝혔다. 홍창기는 이번 겨울 4년 총액 100억 원에 KIA 유니폼으로 갈아입었다.",
+        "박민은 2020년 신인드래프트 2차 1라운드로 LG에 입단한 내야수다. 내야 전 포지션을 소화할 수 있는 수비력에, 상무에서 뛴 두 시즌 연속 3할 타율을 기록한 방망이 잠재력까지 갖췄다는 평가를 받는다.",
+        "LG는 보상선수 지명으로 내야 깊이를 보강했고, KIA는 홍창기 영입의 대가를 치르게 됐다. 양 팀의 전력 판도에 또 하나의 변수가 생겼다."
+      ],
+      stats:[
+        ["홍창기 FA 계약","4년 · 100억 원"],
+        ["보상선수","내야수 박민"],
+        ["보상금","10억 4,000만 원"],
+        ["박민 지명","2020년 2차 1라운드"],
+        ["상무 시절","2년 연속 3할 타율"]
+      ]
+    },
+    {
+      id:"iss2-art4", kicker:"스토브리그 · SSG", outlet:"머니투데이", outletShort:"머니투데이", date:"2026.12.18", dateShort:"12.18",
+      head:"SSG ‘308억 구자욱 영입→FA 철수’…1·2군 부상 예방 관리 전담부서 파격 신설",
+      sub:"최지훈·오태곤·문승원 잔류에 구자욱 8년 308억…문학 마지막 시즌 우승 열쇠는 ‘부상 방지’, 운영담당 산하 전담부서 신설",
+      url:"https://www.mt.co.kr/sports/2026/12/18/2026121808063440465",
+      paragraphs:[
+        "SSG 랜더스가 이번 겨울 가장 공격적인 구단으로 떠올랐다. 최지훈과 오태곤, 문승원을 잔류시키는 데 이어 FA 내야수 구자욱을 8년 총액 308억 원의 초대형 계약으로 영입하며 경쟁력을 끌어올렸다. 반면 외부 FA 영입은 사실상 철수한 상태다.",
+        "SSG가 문학구장 마지막 시즌 우승의 열쇠로 꼽은 것은 다름 아닌 ‘부상 방지’다. 구단은 운영담당 산하에 1군과 2군을 아우르는 부상 예방 관리 전담부서를 파격적으로 신설했다.",
+        "초대형 계약을 맺은 만큼 주축 선수들의 몸 상태가 시즌의 향방을 가를 것으로 보고, 전에 없던 조직까지 만들며 체계적으로 관리하겠다는 의지다."
+      ],
+      stats:[
+        ["구자욱 계약","8년 · 308억 원"],
+        ["잔류","최지훈 · 오태곤 · 문승원"],
+        ["신설 조직","부상 예방 관리 전담부서"],
+        ["관리 대상","1군 · 2군"],
+        ["FA 외부 영입","사실상 철수"]
+      ]
+    },
+    {
+      id:"iss2-art5", kicker:"외인 재계약 · KIA", outlet:"연합뉴스", outletShort:"연합뉴스", date:"2026.12.11", dateShort:"12.11",
+      head:"KIA 네일 연봉 20만 달러 자진 삭감 ‘통 큰 양보’…외인 3명 전원 재계약",
+      sub:"재계약 상한 460만 달러 한도 안에서 올러 150만·카스트로 130만 연봉 인상…네일 200만→180만 달러로 자진 삭감",
+      url:"https://www.yna.co.kr/view/AKR20261211105400007",
+      paragraphs:[
+        "KIA 타이거즈의 에이스 제임스 네일이 연봉 20만 달러를 스스로 깎으며 팀을 위해 양보했다. 11일 KIA에 따르면 네일은 다음 시즌 연봉을 200만 달러에서 180만 달러로 낮춰 재계약했다.",
+        "네일의 양보 덕분에 KIA는 재계약 상한 460만 달러 한도 안에서 올러(150만 달러)와 카스트로(130만 달러)의 연봉을 올려줄 수 있었다. 여기에 시라카와(20만 달러)까지 더해 외국인 선수 4명 전원을 유지했다.",
+        "에이스의 통 큰 양보로 KIA는 외국인 전력을 흔들림 없이 꾸려가게 됐다. 네일은 내년에도 마운드의 중심을 맡는다."
+      ],
+      stats:[
+        ["네일 연봉","200만 → 180만 달러"],
+        ["자진 삭감","20만 달러"],
+        ["올러 / 카스트로","150만 / 130만 달러"],
+        ["시라카와","20만 달러"],
+        ["재계약 상한","460만 달러"]
+      ]
+    },
+    {
+      id:"iss2-art6", kicker:"외인 시장 · 진단", outlet:"세계일보", outletShort:"세계일보", date:"2026.12.15", dateShort:"12.15",
+      head:"FA 시장 돈잔치인데 외인은 ‘400만 달러 족쇄’…샐러리캡 현실화 목소리",
+      sub:"MLB 직장폐쇄로 40인 로스터 이적 묶여…신규 외인 100만·총액 400만 달러 상한에 구단 고심",
+      url:"https://www.segye.com/newsView/20261215515897",
+      paragraphs:[
+        "국내 FA 시장은 사상 최대 규모의 돈 잔치를 벌이고 있지만, 외국인 선수 시장은 ‘400만 달러의 족쇄’에 묶여 있다. 신규 외국인 선수는 몸값 100만 달러, 총액 400만 달러에 연차별 증액 한도까지 적용받아 구단들이 고심하고 있다.",
+        "메이저리그 직장폐쇄로 40인 로스터 선수의 이적까지 묶인 것도 변수다. 12월 18일 기준 국내 구단 외국인 선수 40자리 가운데 33자리가 확정됐고, NC와 두산, 한화, KT 등에는 아직 빈자리가 남아 있다.",
+        "국내 FA 몸값은 천정부지로 오르는데 외국인 선수에게만 유독 낮은 상한이 걸려 있다는 지적이 나오면서, 샐러리캡을 현실화해야 한다는 목소리가 커지고 있다."
+      ],
+      stats:[
+        ["신규 외인 상한","100만 달러"],
+        ["외인 총액 상한","400만 달러"],
+        ["12.18 기준","40자리 중 33자리 확정"],
+        ["빈자리 구단","NC·두산·한화·KT"],
+        ["변수","MLB 직장폐쇄"]
+      ]
+    },
+    {
+      id:"iss2-art7", kicker:"경쟁균형세 · KBO", outlet:"스포츠조선", outletShort:"스포츠조선", date:"2026.12.15", dateShort:"12.15",
+      head:"2026 KBO 경쟁균형세 초과 ‘0개 구단’…2027년 60억 6,538만원 하한액 도입",
+      sub:"연봉 상위 40명 합계 LG 137억 2,886만 원 1위·삼성 137억 1,579만 원·한화 134억 2,938만 원…키움 48억 9,044만 원",
+      url:"https://www.sportschosun.com/baseball/2026-12-15/202612150100089600006962",
+      paragraphs:[
+        "KBO가 발표한 2026년 경쟁균형세 관련 자료에 따르면 올해 상한선을 넘어 제재를 받는 구단은 한 곳도 없는 것으로 나타났다. 연봉 상위 40명 합계는 LG가 137억 2,886만 원으로 가장 높았고, 삼성 137억 1,579만 원, 한화 134억 2,938만 원이 뒤를 이었다.",
+        "반대로 최하위는 키움으로 48억 9,044만 원에 그쳤다. KBO는 2027년부터 60억 6,538만 원의 하한액을 새로 도입한다. 하한액에 미달하는 구단은 유소년 발전기금 제재를 받게 된다.",
+        "상한선 초과 구단이 하나도 나오지 않은 가운데, 하한액 도입으로 각 구단의 연봉 운용이 한층 더 촘촘해질 전망이다."
+      ],
+      stats:[
+        ["상위 40명 1위","LG 137억 2,886만 원"],
+        ["삼성","137억 1,579만 원"],
+        ["한화","134억 2,938만 원"],
+        ["최하위 키움","48억 9,044만 원"],
+        ["2027 하한액","60억 6,538만 원"]
+      ]
+    },
+    {
+      id:"iss2-art8", kicker:"FA 영입 · 키움", outlet:"서울신문", outletShort:"서울신문", date:"2026.12.16", dateShort:"12.16",
+      head:"키움, 4년 만의 외부 FA 함덕주 2년 12억 영입…정철원 트레이드 이어 불펜 강화",
+      sub:"4시즌 연속 최하위 탈출·경쟁균형세 하한선 대응…LG 옵트아웃으로 풀린 좌완 함덕주 영입, 앞서 롯데와 트레이드로 정철원 데려와",
+      url:"https://www.seoul.co.kr/news/sport/baseball/2026/12/16/20261216500193",
+      paragraphs:[
+        "키움 히어로즈가 LG 트윈스에서 옵트아웃으로 풀린 좌완 투수 함덕주를 2년 총액 12억 원에 영입했다. 키움이 외부 FA를 데려온 것은 4년 만이다.",
+        "키움은 앞서 롯데와의 트레이드로 불펜 투수 정철원을 데려온 데 이어 함덕주까지 품으며 뒷문을 대대적으로 보강했다. 4시즌 연속 최하위에서 벗어나야 하는 과제와 함께, 내년부터 도입되는 경쟁균형세 하한선에 대응하기 위한 투자로 풀이된다.",
+        "마운드 보강에 속도를 낸 키움이 달라진 전력을 앞세워 반등에 나설 수 있을지 관심이 모인다."
+      ],
+      stats:[
+        ["함덕주 계약","2년 · 12억 원"],
+        ["외부 FA","4년 만"],
+        ["앞선 트레이드","롯데 → 정철원"],
+        ["과제","4시즌 연속 최하위 탈출"],
+        ["변수","2027 하한액"]
+      ]
+    },
+    {
+      id:"iss2-art9", kicker:"FA 시장 · KT", outlet:"머니투데이", outletShort:"머니투데이", date:"2026.12.18", dateShort:"12.18",
+      head:"KT, 김상수 2+1년 18억 첫 계약…남은 FA 5명 ‘사인 앤드 트레이드’도 열어둬",
+      sub:"내부 FA 6명 중 김상수만 우선 계약…배정대·김민혁·오윤석·김민수·한승혁 시장 탐색, 크리스마스 종무식 전후 분수령",
+      url:"https://www.mt.co.kr/sports/2026/12/18/2026121810291468432",
+      paragraphs:[
+        "KT 위즈가 내부 FA 6명 가운데 김상수와 가장 먼저 2+1년 총액 18억 원에 계약했다. 나머지 5명은 아직 계약을 마치지 못한 채 시장을 탐색하고 있다.",
+        "배정대와 김민혁, 오윤석, 김민수, 한승혁은 A·B등급 보상 부담이 걸린 선수들이다. 구단은 크리스마스 종무식을 전후로 협상의 분수령을 맞을 것으로 보고, 남은 선수들을 두고는 ‘사인 앤드 트레이드’ 가능성도 열어두고 있다.",
+        "KT는 핵심 내부 자원을 지키면서도 유연한 협상 카드를 준비하며 스토브리그를 이어가고 있다."
+      ],
+      stats:[
+        ["김상수 계약","2+1년 · 18억 원"],
+        ["내부 FA","6명 중 1명 계약"],
+        ["남은 5명","배정대·김민혁·오윤석·김민수·한승혁"],
+        ["보상 등급","A·B등급"],
+        ["검토 카드","사인 앤드 트레이드"]
+      ]
+    },
+    {
+      id:"iss2-art10", kicker:"스토브리그 · 전망", outlet:"서울신문", outletShort:"서울신문", date:"2026.12.17", dateShort:"12.17",
+      head:"스토브리그 ‘비FA 다년계약’ 태풍전야…박성한·김지찬·고우석·박세웅 줄줄이 협상대",
+      sub:"KIA 전상현 4년 56억 비FA 다년계약에 이어…예비 FA 핵심 자원 조기 묶기 경쟁 치열",
+      url:"https://www.seoul.co.kr/news/sport/baseball/2026/12/17/20261217500172",
+      paragraphs:[
+        "KIA 불펜 전상현이 4년 총액 56억 원의 비FA 다년계약을 맺은 데 이어, 스토브리그에 ‘비FA 다년계약’ 태풍이 예고되고 있다. FA 자격을 앞둔 핵심 자원들을 미리 묶어 두려는 움직임이 본격화하는 양상이다.",
+        "SSG 박성한을 비롯해 삼성 김지찬, LG 고우석, 롯데 박세웅과 나균안 등 예비 FA 핵심 자원들이 줄줄이 협상대에 올라 있다. 구단들은 FA 시장 몸값이 치솟는 만큼 미리 장기 계약으로 발목을 잡으려는 분위기다.",
+        "전상현의 계약이 기폭제가 된 가운데, 비FA 다년계약은 이번 겨울 스토브리그의 또 다른 뜨거운 화두로 떠오르고 있다."
+      ],
+      stats:[
+        ["전상현 비FA 계약","4년 · 56억 원"],
+        ["협상대","박성한 · 김지찬 · 고우석"],
+        ["롯데","박세웅 · 나균안"],
+        ["구단 전략","예비 FA 조기 묶기"],
+        ["화두","비FA 다년계약"]
+      ]
+    }
+  ]
+    },
+    {
+      no: 1,
+      issueNo: "제1호",
+      tabLabel: "제1호 · 한화 창간호",
+      latest: false,
+      subtitle: "한화이글스 특집",
+      stampBig: "호외",
+      stampSmall: "속보",
+      footNote: "2026년 12월 19일 발행한 호외 지면입니다. 제목을 터치하거나 좌우로 스와이프해 종이를 넘기면 기사를 읽을 수 있습니다. 읽은 기사에는 완독 도장이 찍힙니다.",
+      refreshPrompt: "한화이글스 최신 뉴스 다시 긁어와서 신문 업데이트해줘",
+      ticker: "<b>◆ 속보</b> 노시환 잔류 확정…11년 총액 307억 계약 발동 &nbsp;<b>◆</b> 허인서·강백호 20년 만의 동반 골든글러브 &nbsp;<b>◆</b> 류지현 호 코칭스태프 23명 확정 &nbsp;<b>◆</b> 박상원 2+2년 최대 27억 원 잔류",
+      ad: {
+        top: "스포브레이크 · 스토브리그 기록 속보",
+        title: "이 겨울, 숫자로 본 <em>한화</em>",
+        list: [
+          ["303표", "허인서, 337표 중 303표로 포수 골든글러브"],
+          ["34홈런", "강백호, FA 첫해 34홈런·118타점"],
+          ["474경기", "박상원, 한화에서만 뛴 원클럽맨"],
+          ["27억 원", "박상원, 2+2년 최대 계약으로 잔류"]
+        ],
+        slogan: "직구승부! 독수리 군단 2027 시즌 총력전",
+        small: "본 지면 광고는 독수리 스포츠 편집국이 스토브리그 기록을 요약해 싣습니다 · 문의 100원"
+      },
+      articles: [
     {
       id:1, kicker:"스토브리그 · 단독", outlet:"머니투데이", outletShort:"머니투데이", date:"2026.12.18", dateShort:"12.18",
       head:"노시환 307억 발동에 중견수 고민 깊어져…2년 차 오재원 ‘1옵션’ 낙점",
@@ -812,6 +1078,8 @@ button{ font:inherit; color:inherit; }
         ["감독","2명"]
       ]
     }
+  ]
+    }
   ];
 
   var LEGAL_NOTE = "※ 본 지면은 비공식 팬 뉴스 요약 페이지이며 한화이글스 구단 공식 사이트가 아닙니다. 기사 저작권은 각 언론사에 있으며 원문 링크로 연결됩니다.";
@@ -828,6 +1096,8 @@ button{ font:inherit; color:inherit; }
   var REACT_TIMEOUT = 3500;
   var countCache = {}; /* "id_emo" → 마지막으로 확인한 카운트 */
 
+  var currentIssue = 0; /* 0 = 제2호(최신 호), 1 = 제1호(창간호) */
+  var ARTICLES = ISSUES[currentIssue].articles;
   var TOTAL = ARTICLES.length + 1; /* 0 = 1면 표지, 1~10 = 기사면 */
   var cur = 0;
   var flipping = false;
@@ -864,7 +1134,10 @@ button{ font:inherit; color:inherit; }
     }catch(e){ return false; }
   }
   function markRead(id){
-    if(!id || id < 1 || id > ARTICLES.length) return;
+    if(!id) return;
+    var found = false;
+    for(var i = 0; i < ARTICLES.length; i++){ if(ARTICLES[i].id === id){ found = true; break; } }
+    if(!found) return;
     try{ localStorage.setItem(readKey(id), "1"); }catch(e){ /* 저장소를 못 쓰는 환경이면 무시 */ }
     justRead[id] = true;
   }
@@ -970,7 +1243,7 @@ button{ font:inherit; color:inherit; }
     });
   }
   function onReactClick(btn){
-    var id = parseInt(btn.getAttribute("data-react-id"), 10);
+    var id = btn.getAttribute("data-react-id");
     var emo = btn.getAttribute("data-emo");
     var root = btn.closest ? btn.closest(".reactbox") : null;
     if(!id || !emo || !root) return;
@@ -1134,11 +1407,46 @@ button{ font:inherit; color:inherit; }
     return '<span class="' + cls + '" aria-label="읽음">완독</span>';
   }
 
+  function issueBarHTML(){
+    var tabs = ISSUES.map(function(it, i){
+      var active = i === currentIssue;
+      return '<button class="issue-tab' + (active ? ' is-active' : '') + '" type="button" data-issue="' + i + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+        '<span class="it-label">' + esc(it.tabLabel) + '</span>' +
+        (it.latest ? ' <span class="it-tag">(최신)</span>' : '') +
+      '</button>';
+    }).join("");
+    return '<div class="issue-bar" role="group" aria-label="호수 선택">' + tabs + '</div>';
+  }
+
+  function adBoxHTML(iss){
+    var items = iss.ad.list.map(function(li){
+      return '<li><b>' + esc(li[0]) + '</b> ' + esc(li[1]) + '</li>';
+    }).join("");
+    return '<aside class="adbox" aria-label="80년대풍 지면 광고: 스토브리그 기록 요약">' +
+      '<span class="ad-label">광고</span>' +
+      '<svg class="ad-ball" viewBox="0 0 40 40" aria-hidden="true">' +
+        '<circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="3"/>' +
+        '<path d="M9 10 C15 15 15 25 9 30" fill="none" stroke="currentColor" stroke-width="2"/>' +
+        '<path d="M31 10 C25 15 25 25 31 30" fill="none" stroke="currentColor" stroke-width="2"/>' +
+        '<path d="M11 13 l4 2 M12 18 l4 2 M12 23 l4 2 M11 27 l4 2 M29 13 l-4 2 M28 18 l-4 2 M28 23 l-4 2 M29 27 l-4 2" stroke="currentColor" stroke-width="1.5"/>' +
+      '</svg>' +
+      '<div class="ad-inner">' +
+        '<div class="ad-top">' + esc(iss.ad.top) + '</div>' +
+        '<h3 class="ad-title">' + iss.ad.title + '</h3>' +
+        '<ul class="ad-list">' + items + '</ul>' +
+        '<div class="ad-slogan">' + esc(iss.ad.slogan) + '</div>' +
+        '<div class="ad-small">' + esc(iss.ad.small) + '</div>' +
+      '</div>' +
+    '</aside>';
+  }
+
   function renderCover(){
+    var iss = ISSUES[currentIssue];
     var lead = ARTICLES[0];
-    var items = ARTICLES.slice(1).map(function(a){
-      var pageNo = a.id + 1;
-      return '<button class="idx-item" type="button" data-open="' + a.id + '" aria-label="' + pageNo + '면 기사: ' + esc(a.head) + (isRead(a.id) ? ' (읽음)' : '') + '">' +
+    var items = ARTICLES.slice(1).map(function(a, i){
+      var pageIdx = i + 2; /* 목차 두 번째 기사부터 현재 쪽 번호 2~10 */
+      var pageNo = pageIdx + 1;
+      return '<button class="idx-item" type="button" data-open="' + pageIdx + '" aria-label="' + pageNo + '면 기사: ' + esc(a.head) + (isRead(a.id) ? ' (읽음)' : '') + '">' +
         '<span class="idx-top"><span class="idx-no">' + pageNo + '면</span><span class="idx-meta">' + esc(a.outletShort) + ' · ' + esc(a.dateShort) + '</span></span>' +
         '<span class="idx-head">' + esc(a.head) + '</span>' +
         stampHTML(a.id) +
@@ -1149,7 +1457,7 @@ button{ font:inherit; color:inherit; }
     '<div class="page-inner cover">' +
       '<header class="masthead">' +
         '<div class="mh-top">' +
-          '<span>제1986호</span>' +
+          '<span class="mh-issue">' + esc(iss.issueNo) + '</span>' +
           '<span class="mh-date">2026년 12월 19일 토요일</span>' +
           '<span>정가 100원</span>' +
         '</div>' +
@@ -1158,19 +1466,20 @@ button{ font:inherit; color:inherit; }
           EMBLEM +
           '<div class="mh-title">' +
             '<h1><span class="mh-hi">독수리</span> 스포츠</h1>' +
-            '<p>한화이글스 호외</p>' +
+            '<p>' + esc(iss.subtitle) + '</p>' +
           '</div>' +
-          '<div class="stamp-extra" aria-hidden="true">호외<small>속보</small></div>' +
+          '<div class="stamp-extra" aria-hidden="true">' + esc(iss.stampBig) + '<small>' + esc(iss.stampSmall) + '</small></div>' +
         '</div>' +
+        issueBarHTML() +
         '<div class="ticker">' +
-          '<b>◆ 속보</b> 노시환 잔류 확정…11년 총액 307억 계약 발동 &nbsp;<b>◆</b> 허인서·강백호 20년 만의 동반 골든글러브 &nbsp;<b>◆</b> 류지현 호 코칭스태프 23명 확정 &nbsp;<b>◆</b> 박상원 2+2년 최대 27억 원 잔류' +
+          iss.ticker +
         '</div>' +
       '</header>' +
 
       '<div class="cover-grid">' +
         '<section class="lead" aria-label="1면 머리기사">' +
           '<div class="section-bar"><span>1면 · 오늘의 머리기사</span><span>TOP 1</span></div>' +
-          '<button class="lead-story" type="button" data-open="' + lead.id + '" aria-label="1번 기사: ' + esc(lead.head) + (isRead(lead.id) ? ' (읽음)' : '') + '">' +
+          '<button class="lead-story" type="button" data-open="1" aria-label="1번 기사: ' + esc(lead.head) + (isRead(lead.id) ? ' (읽음)' : '') + '">' +
             '<span class="lead-kicker">' + esc(lead.kicker) + '</span>' +
             '<span class="lead-headline">' + esc(lead.head) + '</span>' +
             '<span class="lead-sub">' + esc(lead.sub) + '</span>' +
@@ -1186,30 +1495,10 @@ button{ font:inherit; color:inherit; }
         '</section>' +
       '</div>' +
 
-      '<aside class="adbox" aria-label="80년대풍 지면 광고: 스토브리그 기록 요약">' +
-        '<span class="ad-label">광고</span>' +
-        '<svg class="ad-ball" viewBox="0 0 40 40" aria-hidden="true">' +
-          '<circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="3"/>' +
-          '<path d="M9 10 C15 15 15 25 9 30" fill="none" stroke="currentColor" stroke-width="2"/>' +
-          '<path d="M31 10 C25 15 25 25 31 30" fill="none" stroke="currentColor" stroke-width="2"/>' +
-          '<path d="M11 13 l4 2 M12 18 l4 2 M12 23 l4 2 M11 27 l4 2 M29 13 l-4 2 M28 18 l-4 2 M28 23 l-4 2 M29 27 l-4 2" stroke="currentColor" stroke-width="1.5"/>' +
-        '</svg>' +
-        '<div class="ad-inner">' +
-          '<div class="ad-top">스포브레이크 · 스토브리그 기록 속보</div>' +
-          '<h3 class="ad-title">이 겨울, 숫자로 본 <em>한화</em></h3>' +
-          '<ul class="ad-list">' +
-            '<li><b>303표</b> 허인서, 337표 중 303표로 포수 골든글러브</li>' +
-            '<li><b>34홈런</b> 강백호, FA 첫해 34홈런·118타점</li>' +
-            '<li><b>474경기</b> 박상원, 한화에서만 뛴 원클럽맨</li>' +
-            '<li><b>27억 원</b> 박상원, 2+2년 최대 계약으로 잔류</li>' +
-          '</ul>' +
-          '<div class="ad-slogan">직구승부! 독수리 군단 2027 시즌 총력전</div>' +
-          '<div class="ad-small">본 지면 광고는 독수리 스포츠 편집국이 스토브리그 기록을 요약해 싣습니다 · 문의 100원</div>' +
-        '</div>' +
-      '</aside>' +
+      adBoxHTML(iss) +
 
       '<footer class="cover-foot">' +
-        '<p class="foot-note">2026년 12월 19일 발행한 호외 지면입니다. 제목을 터치하거나 좌우로 스와이프해 종이를 넘기면 기사를 읽을 수 있습니다. 읽은 기사에는 완독 도장이 찍힙니다.</p>' +
+        '<p class="foot-note">' + esc(iss.footNote) + '</p>' +
         '<p class="legal-note">' + LEGAL_NOTE + '</p>' +
       '</footer>' +
     '</div>';
@@ -1239,8 +1528,9 @@ button{ font:inherit; color:inherit; }
     '</section>';
   }
 
-  function renderArticle(a){
-    var pageNo = a.id + 1;
+  function renderArticle(a, pageIdx){
+    var iss = ISSUES[currentIssue];
+    var pageNo = pageIdx + 1;
     var ps = a.paragraphs;
     var cut = Math.min(2, ps.length);
     var body = ps.slice(0, cut).map(function(t, i){
@@ -1253,7 +1543,7 @@ button{ font:inherit; color:inherit; }
     '<div class="page-inner article">' +
       '<div class="runhead">' +
         '<span>독수리 스포츠</span>' +
-        '<span>독수리 스포츠 · 제1986호</span>' +
+        '<span>독수리 스포츠 · ' + esc(iss.issueNo) + '</span>' +
         '<span class="rh-num">' + pageNo + '면</span>' +
       '</div>' +
       '<article>' +
@@ -1264,7 +1554,7 @@ button{ font:inherit; color:inherit; }
           '<b>' + esc(a.outlet) + '</b>' +
           '<span>·</span>' +
           '<span>' + esc(a.date) + '</span>' +
-          '<span class="by-page">' + pageNo + '면 · 제1986호</span>' +
+          '<span class="by-page">' + pageNo + '면 · ' + esc(iss.issueNo) + '</span>' +
         '</div>' +
         '<div class="art-body">' + body + '</div>' +
         '<a class="source-link" href="' + esc(a.url) + '" rel="noopener">' +
@@ -1281,13 +1571,14 @@ button{ font:inherit; color:inherit; }
 
   function renderPage(idx){
     if(idx === 0) return renderCover();
-    return renderArticle(ARTICLES[idx - 1]);
+    return renderArticle(ARTICLES[idx - 1], idx);
   }
 
   /* ── 지면 이동과 종이 넘김 ────────────────────────── */
   function pageLabel(idx){
-    if(idx === 0) return "1면 표지";
-    return (idx + 1) + "면 기사";
+    var iss = ISSUES[currentIssue];
+    if(idx === 0) return iss.issueNo + " 1면 표지";
+    return iss.issueNo + " " + (idx + 1) + "면 기사";
   }
 
   function updateNav(){
@@ -1323,7 +1614,7 @@ button{ font:inherit; color:inherit; }
     target = Math.max(0, Math.min(TOTAL - 1, target));
     if(flipping || target === cur) return;
 
-    if(target >= 1) markRead(target);
+    if(target >= 1 && ARTICLES[target - 1]) markRead(ARTICLES[target - 1].id);
 
     if(reduceMotion()){
       cur = target;
@@ -1364,11 +1655,56 @@ button{ font:inherit; color:inherit; }
     }, 1500);
   }
 
+  /* ── 호수 전환(아카이브): 상태 초기화 후 해당 호 1면으로 ── */
+  function updateIssueUrl(){
+    var iss = ISSUES[currentIssue];
+    try{
+      if(window.history && history.replaceState){
+        var u = new URL(window.location.href);
+        if(iss.no === 2) u.searchParams.delete("issue");
+        else u.searchParams.set("issue", String(iss.no));
+        history.replaceState(null, "", u.pathname + u.search + u.hash);
+      }
+    }catch(e){ /* URL을 바꿀 수 없는 환경이면 그냥 둔다 */ }
+  }
+
+  function switchIssue(idx){
+    if(idx < 0 || idx >= ISSUES.length) return;
+    if(flipping) return;
+    if(idx === currentIssue && cur === 0) return;
+    currentIssue = idx;
+    ARTICLES = ISSUES[currentIssue].articles;
+    TOTAL = ARTICLES.length + 1;
+    cur = 0;
+    justRead = {};
+    paintCurrent();
+    var inner = pageCur.querySelector(".page-inner");
+    if(inner && !reduceMotion()) inner.classList.add("issue-enter");
+    updateIssueUrl();
+  }
+
+  function initialIssueIndex(){
+    try{
+      var v = new URLSearchParams(window.location.search).get("issue");
+      if(v){
+        for(var i = 0; i < ISSUES.length; i++){
+          if(String(ISSUES[i].no) === String(v)) return i;
+        }
+      }
+    }catch(e){ /* 무시 */ }
+    return 0; /* 기본 진입: 최신 호(제2호) */
+  }
+
   /* ── 입력: 표지 기사 터치 · 감정표현 버튼 ─────────── */
   stage.addEventListener("click", function(e){
     var rb = e.target.closest ? e.target.closest(".react-btn") : null;
     if(rb){
       if(!flipping && pageCur.contains(rb)) onReactClick(rb);
+      return;
+    }
+    var itab = e.target.closest ? e.target.closest(".issue-tab") : null;
+    if(itab){
+      if(!flipping && pageCur.contains(itab)) switchIssue(parseInt(itab.getAttribute("data-issue"), 10));
       return;
     }
     var btn = e.target.closest ? e.target.closest("[data-open]") : null;
@@ -1420,6 +1756,9 @@ button{ font:inherit; color:inherit; }
   stage.addEventListener("pointercancel", function(){ drag = null; });
 
   /* ── 시작: 저장값은 읽기만 하고 덮어쓰지 않는다 ───── */
+  currentIssue = initialIssueIndex();
+  ARTICLES = ISSUES[currentIssue].articles;
+  TOTAL = ARTICLES.length + 1;
   paintCurrent();
   initVisitorCounter();
   justRead = {}; /* 시작 직후 표지의 도장은 애니메이션 없이 그대로 보이게 */
