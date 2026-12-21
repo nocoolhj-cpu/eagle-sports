@@ -634,6 +634,70 @@ button{ font:inherit; color:inherit; }
   .lead-headline{ font-size:44px; }
 }
 
+
+/* ── 📊 선수 기록실 (2026 시즌 최종 기록 · 구글 시트 연동) ── */
+.records-page{ z-index:5; }
+body.records-open .navbar{ display:none; }
+body.records-open .stage{ touch-action:auto; }
+.records-page .records-inner{ padding:14px 16px 56px; max-width:1080px; margin:0 auto; }
+.rec-topline{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding-bottom:4px; border-bottom:1px solid var(--rule-soft); font-family:var(--f-sign); font-size:12px; letter-spacing:.08em; color:var(--ink-faint); }
+.rec-title{ margin:6px 2px 8px; font-family:var(--f-head); font-weight:400; font-size:clamp(28px,8vw,42px); line-height:1.12; letter-spacing:-.01em; }
+.rec-title em{ font-style:normal; color:var(--orange-ink); }
+.rec-title-emoji{ font-size:.86em; }
+.records-page .issue-bar{ margin-bottom:8px; }
+.it-records{ font-size:clamp(10.5px,3.1vw,14px); }
+.rec-team{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:2px 0 6px; padding:10px 12px; background:var(--navy); color:#F5EDE0; border-left:7px solid var(--orange); font-family:var(--f-cond); font-size:14px; letter-spacing:.02em; }
+.rec-team b{ font-family:var(--f-num); font-weight:700; font-size:17px; color:var(--orange); }
+.rec-source{ margin:4px 2px 10px; font-family:var(--f-sign); font-size:12px; color:var(--ink-faint); display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; }
+.rec-badge{ display:inline-block; padding:2px 7px; border:1.5px solid var(--ink-faint); border-radius:2px; font-family:var(--f-num); font-size:11px; letter-spacing:.02em; color:var(--ink-soft); }
+.rec-badge.is-live{ background:var(--orange); color:var(--on-orange); border-color:var(--orange-deep); }
+.rec-subtabs{ display:flex; gap:6px; margin:4px 0 8px; }
+.rec-subtab{ flex:1 1 0; min-width:0; min-height:44px; padding:6px 4px; font-family:var(--f-sign); font-size:clamp(13px,3.7vw,16px); line-height:1.2; color:var(--ink); background:var(--paper-hi); border:2px solid var(--ink); border-radius:2px; box-shadow:2px 2px 0 var(--ink); cursor:pointer; touch-action:manipulation; word-break:keep-all; }
+.rec-subtab:active{ transform:translate(2px,2px); box-shadow:none; }
+.rec-subtab.is-on{ background:var(--orange); color:var(--on-orange); border-color:var(--orange-deep); box-shadow:2px 2px 0 var(--on-orange); }
+.rec-subtab.is-on:active{ transform:none; }
+.rec-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:6px 0; }
+.rec-scope{ display:inline-flex; flex:0 0 auto; border:2px solid var(--ink); border-radius:2px; box-shadow:2px 2px 0 var(--ink); overflow:hidden; }
+.rec-scope-btn{ min-height:44px; padding:0 12px; font-family:var(--f-sign); font-size:14px; color:var(--ink); background:var(--paper-hi); border:0; cursor:pointer; touch-action:manipulation; word-break:keep-all; }
+.rec-scope-btn + .rec-scope-btn{ border-left:2px solid var(--ink); }
+.rec-scope-btn.is-on{ background:var(--orange); color:var(--on-orange); }
+.rec-search{ flex:1 1 140px; min-width:120px; display:flex; }
+.rec-search input{ width:100%; min-height:44px; padding:0 10px; font-family:var(--f-body); font-size:15px; color:var(--ink); background:var(--paper-hi); border:2px solid var(--ink); border-radius:2px; -webkit-appearance:none; appearance:none; }
+.rec-search input::placeholder{ color:var(--ink-faint); opacity:1; }
+.rec-sortbar{ display:flex; flex-wrap:nowrap; gap:6px; align-items:center; margin:2px 0 4px; overflow-x:auto; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; padding-bottom:2px; }
+.rec-sort-label{ flex:0 0 auto; font-family:var(--f-sign); font-size:12px; letter-spacing:.08em; color:var(--ink-faint); margin-right:2px; }
+.rec-sort{ flex:0 0 auto; min-height:44px; padding:0 12px; font-family:var(--f-sign); font-size:13.5px; color:var(--ink); background:transparent; border:1.5px solid var(--rule-soft); border-radius:999px; cursor:pointer; touch-action:manipulation; }
+.rec-sort.is-on{ background:var(--block-bg); color:var(--block-fg); border-color:var(--block-bg); }
+.rec-count{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 10px; margin:6px 2px; font-family:var(--f-sign); font-size:12.5px; color:var(--ink-soft); }
+.rec-count b{ font-family:var(--f-num); color:var(--orange-ink); font-size:14px; }
+.rec-count small{ font-size:11.5px; color:var(--ink-faint); }
+.rec-table-wrap{ max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y; border:2px solid var(--ink); background:var(--paper-hi); box-shadow:3px 3px 0 var(--ink); }
+.rec-table{ border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-family:var(--f-cond); font-size:13.5px; color:var(--ink); }
+.rec-table th, .rec-table td{ padding:7px 9px; white-space:nowrap; text-align:right; border-bottom:1px solid var(--rule-soft); }
+.rec-table tbody tr:last-child td, .rec-table tbody tr:last-child th{ border-bottom:0; }
+.rec-table thead th{ position:sticky; top:0; z-index:2; background:var(--block-bg); color:var(--block-fg); font-family:var(--f-sign); font-weight:400; font-size:12.5px; letter-spacing:.03em; text-align:right; }
+.rec-table thead th.col-name{ left:0; z-index:3; text-align:left; }
+.rec-table tbody .col-name{ position:sticky; left:0; z-index:1; text-align:left; font-family:var(--f-sign); font-size:14px; font-weight:400; background:var(--paper-hi); border-right:2px solid var(--rule); }
+.rec-table tbody tr:nth-child(even) td{ background:var(--paper-lo); }
+.rec-table tbody tr:nth-child(even) .col-name{ background:var(--paper-lo); }
+.rec-table td.num{ font-family:var(--f-num); font-size:12.5px; letter-spacing:-.02em; }
+.rec-table.games td, .rec-table.games thead th{ text-align:left; }
+.rec-table.games .col-name{ font-family:var(--f-num); font-size:12px; min-width:92px; }
+.rec-table.games .col-summary{ white-space:normal; min-width:190px; max-width:260px; line-height:1.45; font-family:var(--f-body); font-size:13px; }
+.rec-table.games .col-note{ white-space:normal; min-width:110px; max-width:180px; line-height:1.45; color:var(--ink-soft); }
+.rec-empty{ padding:22px 10px; text-align:center; font-family:var(--f-sign); font-size:14px; color:var(--ink-faint); }
+.rec-hint{ margin:6px 2px 10px; font-family:var(--f-sign); font-size:12px; color:var(--ink-faint); text-align:center; }
+.rec-foot{ margin-top:12px; padding-top:8px; border-top:1px solid var(--rule-soft); }
+.rec-legend{ margin:4px 0; font-family:var(--f-body); font-size:12.5px; line-height:1.6; color:var(--ink-soft); }
+@media (prefers-color-scheme: dark){
+  .rec-team{ background:#1E2836; color:#F2EBDC; }
+}
+@media (min-width:760px){
+  .records-page .records-inner{ padding:20px 36px 64px; }
+  .rec-table th, .rec-table td{ padding:8px 11px; font-size:14.5px; }
+  .rec-table thead th{ font-size:13px; }
+}
+
 @media (prefers-reduced-motion: reduce){
   .leaf{ display:none !important; }
   .page.current.is-covered{ visibility:visible; }
@@ -656,6 +720,7 @@ button{ font:inherit; color:inherit; }
         <div class="flip-shade"></div>
       </div>
     </div>
+    <section class="page records-page" id="recordsPage" hidden aria-label="선수 기록실"></section>
   </main>
   <nav class="navbar" aria-label="지면 이동">
     <div class="navinner">
@@ -1323,6 +1388,7 @@ button{ font:inherit; color:inherit; }
   var btnHome = document.getElementById("btnHome");
   var btnNext = document.getElementById("btnNext");
   var live = document.getElementById("live");
+  var recordsPage = document.getElementById("recordsPage");
 
   function esc(s){
     return String(s).replace(/[&<>"]/g, function(c){
@@ -1618,13 +1684,16 @@ button{ font:inherit; color:inherit; }
 
   function issueBarHTML(){
     var tabs = ISSUES.map(function(it, i){
-      var active = i === currentIssue;
+      var active = !recMode && i === currentIssue;
       return '<button class="issue-tab' + (active ? ' is-active' : '') + '" type="button" data-issue="' + i + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
         '<span class="it-label">' + esc(it.tabLabel) + '</span>' +
         (it.latest ? ' <span class="it-tag">(최신)</span>' : '') +
       '</button>';
     }).join("");
-    return '<div class="issue-bar" role="group" aria-label="호수 선택">' + tabs + '</div>';
+    tabs += '<button class="issue-tab it-records' + (recMode ? ' is-active' : '') + '" type="button" data-records="1" aria-pressed="' + (recMode ? 'true' : 'false') + '">' +
+      '<span class="it-label">📊 선수 기록실</span>' +
+    '</button>';
+    return '<div class="issue-bar" role="group" aria-label="호수 · 선수 기록실 선택">' + tabs + '</div>';
   }
 
   function adBoxHTML(iss){
@@ -1778,6 +1847,357 @@ button{ font:inherit; color:inherit; }
     '</div>';
   }
 
+
+  /* ══ 📊 선수 기록실 (2026 시즌 최종 기록 · 구글 시트/Apps Script JSON 연동) ══ */
+  var REC_API_URL = "https://script.google.com/macros/s/AKfycbwdMZLmuG5wVkpundqu9vYWta7Evo9VCKXkNwm_t83hQPxLDCiUme7ko7gQVOZcAcZ1-Q/exec";
+  var REC_TEAM_2026 = { rank: 9, w: 57, d: 4, l: 83, avg: "0.273", era: "5.26", hr: 176, hrRank: 1 };
+  /* 네트워크(Apps Script)에 닿지 못할 때 쓰는 2026 시즌 검증 데이터 (KBO 기록실 2026 정규시즌 최종) */
+  var RECORDS_FALLBACK = {"season":"2026","updated":"2026-12-21","source":"KBO 기록실(koreabaseball.com) 2026 정규시즌 최종 기록","batters":[{"name":"문현빈","g":132,"pa":589,"ab":516,"h":153,"b2":30,"b3":4,"hr":15,"rbi":76,"r":83,"sb":11,"bb":60,"so":75,"avg":0.297,"obp":0.375,"slg":0.457,"ops":0.832,"note":""},{"name":"노시환","g":127,"pa":571,"ab":505,"h":143,"b2":21,"b3":2,"hr":29,"rbi":96,"r":97,"sb":3,"bb":51,"so":147,"avg":0.283,"obp":0.36,"slg":0.505,"ops":0.865,"note":""},{"name":"강백호","g":131,"pa":570,"ab":508,"h":145,"b2":22,"b3":0,"hr":34,"rbi":118,"r":77,"sb":0,"bb":53,"so":121,"avg":0.285,"obp":0.353,"slg":0.53,"ops":0.883,"note":""},{"name":"페라자","g":132,"pa":558,"ab":456,"h":132,"b2":29,"b3":2,"hr":20,"rbi":68,"r":88,"sb":10,"bb":91,"so":104,"avg":0.289,"obp":0.408,"slg":0.493,"ops":0.901,"note":""},{"name":"허인서","g":130,"pa":460,"ab":407,"h":115,"b2":17,"b3":0,"hr":20,"rbi":79,"r":59,"sb":0,"bb":36,"so":129,"avg":0.283,"obp":0.349,"slg":0.472,"ops":0.821,"note":""},{"name":"김태연","g":128,"pa":452,"ab":387,"h":104,"b2":18,"b3":2,"hr":13,"rbi":44,"r":64,"sb":3,"bb":40,"so":82,"avg":0.269,"obp":0.348,"slg":0.426,"ops":0.774,"note":""},{"name":"심우준","g":128,"pa":447,"ab":394,"h":104,"b2":11,"b3":0,"hr":7,"rbi":47,"r":64,"sb":23,"bb":38,"so":73,"avg":0.264,"obp":0.334,"slg":0.345,"ops":0.679,"note":""},{"name":"이도윤","g":117,"pa":401,"ab":365,"h":96,"b2":17,"b3":3,"hr":2,"rbi":38,"r":46,"sb":3,"bb":21,"so":59,"avg":0.263,"obp":0.307,"slg":0.342,"ops":0.649,"note":""},{"name":"최인호","g":79,"pa":218,"ab":191,"h":62,"b2":6,"b3":0,"hr":5,"rbi":24,"r":26,"sb":0,"bb":20,"so":29,"avg":0.325,"obp":0.394,"slg":0.435,"ops":0.829,"note":""},{"name":"이원석","g":97,"pa":217,"ab":193,"h":52,"b2":7,"b3":2,"hr":1,"rbi":17,"r":31,"sb":7,"bb":16,"so":40,"avg":0.269,"obp":0.335,"slg":0.342,"ops":0.677,"note":""},{"name":"채은성","g":47,"pa":192,"ab":171,"h":50,"b2":6,"b3":0,"hr":6,"rbi":20,"r":19,"sb":1,"bb":15,"so":34,"avg":0.292,"obp":0.359,"slg":0.433,"ops":0.792,"note":""},{"name":"오재원","g":76,"pa":167,"ab":147,"h":39,"b2":6,"b3":1,"hr":0,"rbi":16,"r":38,"sb":6,"bb":17,"so":23,"avg":0.265,"obp":0.341,"slg":0.32,"ops":0.661,"note":""},{"name":"황영묵","g":72,"pa":157,"ab":130,"h":25,"b2":6,"b3":1,"hr":1,"rbi":23,"r":14,"sb":2,"bb":20,"so":25,"avg":0.192,"obp":0.307,"slg":0.277,"ops":0.584,"note":""},{"name":"박정현","g":79,"pa":153,"ab":135,"h":31,"b2":4,"b3":0,"hr":11,"rbi":30,"r":29,"sb":1,"bb":13,"so":42,"avg":0.23,"obp":0.3,"slg":0.504,"ops":0.804,"note":""},{"name":"최재훈","g":55,"pa":122,"ab":100,"h":17,"b2":0,"b3":0,"hr":0,"rbi":13,"r":12,"sb":0,"bb":11,"so":21,"avg":0.17,"obp":0.292,"slg":0.17,"ops":0.462,"note":""},{"name":"한지윤","g":41,"pa":119,"ab":109,"h":27,"b2":3,"b3":0,"hr":6,"rbi":24,"r":13,"sb":1,"bb":8,"so":37,"avg":0.248,"obp":0.303,"slg":0.44,"ops":0.743,"note":""},{"name":"이진영","g":51,"pa":102,"ab":87,"h":21,"b2":2,"b3":0,"hr":2,"rbi":12,"r":11,"sb":2,"bb":11,"so":31,"avg":0.241,"obp":0.343,"slg":0.333,"ops":0.676,"note":""},{"name":"유민","g":31,"pa":79,"ab":67,"h":18,"b2":2,"b3":0,"hr":3,"rbi":11,"r":11,"sb":1,"bb":6,"so":24,"avg":0.269,"obp":0.38,"slg":0.433,"ops":0.813,"note":""},{"name":"정은원","g":25,"pa":55,"ab":51,"h":11,"b2":1,"b3":0,"hr":1,"rbi":2,"r":7,"sb":1,"bb":4,"so":12,"avg":0.216,"obp":0.273,"slg":0.294,"ops":0.567,"note":""},{"name":"장규현","g":30,"pa":50,"ab":40,"h":11,"b2":4,"b3":0,"hr":0,"rbi":5,"r":7,"sb":0,"bb":9,"so":6,"avg":0.275,"obp":0.408,"slg":0.375,"ops":0.783,"note":""},{"name":"권광민","g":16,"pa":20,"ab":19,"h":4,"b2":2,"b3":0,"hr":0,"rbi":2,"r":1,"sb":0,"bb":1,"so":8,"avg":0.211,"obp":0.25,"slg":0.316,"ops":0.566,"note":""},{"name":"유로결","g":10,"pa":6,"ab":5,"h":2,"b2":1,"b3":0,"hr":0,"rbi":0,"r":4,"sb":0,"bb":0,"so":1,"avg":0.4,"obp":0.5,"slg":0.6,"ops":1.1,"note":""},{"name":"최유빈","g":25,"pa":4,"ab":4,"h":1,"b2":0,"b3":0,"hr":0,"rbi":0,"r":8,"sb":1,"bb":0,"so":1,"avg":0.25,"obp":0.25,"slg":0.25,"ops":0.5,"note":""},{"name":"정민규","g":5,"pa":4,"ab":4,"h":0,"b2":0,"b3":0,"hr":0,"rbi":0,"r":0,"sb":0,"bb":0,"so":3,"avg":0.0,"obp":0.0,"slg":0.0,"ops":0.0,"note":""},{"name":"배승수","g":5,"pa":3,"ab":2,"h":0,"b2":0,"b3":0,"hr":0,"rbi":0,"r":1,"sb":0,"bb":0,"so":0,"avg":0.0,"obp":0.333,"slg":0.0,"ops":0.333,"note":""},{"name":"최원준","g":2,"pa":2,"ab":2,"h":0,"b2":0,"b3":0,"hr":0,"rbi":1,"r":0,"sb":0,"bb":0,"so":0,"avg":0.0,"obp":0.0,"slg":0.0,"ops":0.0,"note":""},{"name":"이도훈","g":17,"pa":0,"ab":0,"h":0,"b2":0,"b3":0,"hr":0,"rbi":0,"r":6,"sb":0,"bb":0,"so":0,"avg":null,"obp":null,"slg":null,"ops":null,"note":"대주자·수비 출전 (타석 0 · 17경기 6득점)"}],"pitchers":[{"name":"화이트","g":25,"w":8,"l":12,"sv":0,"hld":0,"ip":"138","ipOuts":414,"h":146,"hr":10,"bb":35,"so":99,"r":67,"er":61,"era":3.98,"whip":1.31,"note":""},{"name":"류현진","g":25,"w":9,"l":6,"sv":0,"hld":0,"ip":"134 2/3","ipOuts":404,"h":136,"hr":10,"bb":20,"so":115,"r":68,"er":58,"era":3.88,"whip":1.16,"note":""},{"name":"왕옌청","g":26,"w":11,"l":6,"sv":0,"hld":0,"ip":"133 2/3","ipOuts":401,"h":145,"hr":14,"bb":58,"so":100,"r":73,"er":59,"era":3.97,"whip":1.52,"note":""},{"name":"박준영(96)","g":37,"w":2,"l":4,"sv":0,"hld":0,"ip":"71 1/3","ipOuts":214,"h":68,"hr":11,"bb":41,"so":63,"r":49,"er":48,"era":6.06,"whip":1.53,"note":"등번호 96 · 2003.03.02생 (KBO 선수ID 52731)"},{"name":"에르난데스","g":16,"w":3,"l":6,"sv":0,"hld":0,"ip":"71 1/3","ipOuts":214,"h":78,"hr":8,"bb":27,"so":47,"r":42,"er":39,"era":4.92,"whip":1.47,"note":""},{"name":"황준서","g":30,"w":1,"l":5,"sv":0,"hld":0,"ip":"63 2/3","ipOuts":191,"h":70,"hr":9,"bb":44,"so":66,"r":43,"er":39,"era":5.51,"whip":1.79,"note":""},{"name":"이상규","g":54,"w":3,"l":4,"sv":0,"hld":9,"ip":"59","ipOuts":177,"h":66,"hr":5,"bb":24,"so":44,"r":42,"er":34,"era":5.19,"whip":1.53,"note":""},{"name":"이민우","g":59,"w":1,"l":4,"sv":7,"hld":7,"ip":"57","ipOuts":171,"h":69,"hr":4,"bb":22,"so":30,"r":33,"er":30,"era":4.74,"whip":1.6,"note":""},{"name":"조동욱","g":75,"w":3,"l":4,"sv":1,"hld":10,"ip":"56 1/3","ipOuts":169,"h":66,"hr":5,"bb":22,"so":57,"r":28,"er":27,"era":4.31,"whip":1.56,"note":""},{"name":"박상원","g":56,"w":3,"l":4,"sv":2,"hld":11,"ip":"50 2/3","ipOuts":152,"h":53,"hr":4,"bb":18,"so":52,"r":30,"er":27,"era":4.8,"whip":1.4,"note":""},{"name":"박준영(68)","g":17,"w":2,"l":8,"sv":0,"hld":1,"ip":"50","ipOuts":150,"h":53,"hr":12,"bb":26,"so":39,"r":44,"er":42,"era":7.56,"whip":1.58,"note":"등번호 68 · 2002.06.03생 (KBO 선수ID 56709)"},{"name":"정우주","g":45,"w":1,"l":3,"sv":0,"hld":5,"ip":"46","ipOuts":138,"h":59,"hr":7,"bb":36,"so":54,"r":48,"er":41,"era":8.02,"whip":2.07,"note":""},{"name":"장유호","g":44,"w":3,"l":1,"sv":0,"hld":4,"ip":"45 1/3","ipOuts":136,"h":36,"hr":5,"bb":20,"so":34,"r":18,"er":17,"era":3.38,"whip":1.24,"note":""},{"name":"김종수","g":44,"w":0,"l":1,"sv":0,"hld":4,"ip":"36 2/3","ipOuts":110,"h":42,"hr":7,"bb":27,"so":29,"r":28,"er":27,"era":6.63,"whip":1.88,"note":""},{"name":"짐머맨","g":14,"w":0,"l":3,"sv":0,"hld":1,"ip":"31 2/3","ipOuts":95,"h":52,"hr":7,"bb":11,"so":29,"r":36,"er":36,"era":10.23,"whip":1.99,"note":""},{"name":"이형범","g":27,"w":0,"l":0,"sv":0,"hld":0,"ip":"30 1/3","ipOuts":91,"h":35,"hr":4,"bb":15,"so":21,"r":22,"er":14,"era":4.15,"whip":1.65,"note":""},{"name":"강재민","g":29,"w":0,"l":1,"sv":0,"hld":0,"ip":"26 1/3","ipOuts":79,"h":26,"hr":1,"bb":16,"so":26,"r":16,"er":13,"era":4.44,"whip":1.59,"note":""},{"name":"김서현","g":30,"w":1,"l":4,"sv":2,"hld":0,"ip":"26","ipOuts":78,"h":29,"hr":3,"bb":29,"so":28,"r":26,"er":20,"era":6.92,"whip":2.23,"note":""},{"name":"문동주","g":6,"w":1,"l":1,"sv":0,"hld":0,"ip":"24 1/3","ipOuts":73,"h":27,"hr":3,"bb":11,"so":18,"r":16,"er":14,"era":5.18,"whip":1.56,"note":""},{"name":"주현상","g":22,"w":1,"l":2,"sv":0,"hld":1,"ip":"23","ipOuts":69,"h":30,"hr":6,"bb":4,"so":14,"r":20,"er":15,"era":5.87,"whip":1.48,"note":""},{"name":"강건우","g":16,"w":0,"l":0,"sv":0,"hld":0,"ip":"22 2/3","ipOuts":68,"h":37,"hr":5,"bb":16,"so":19,"r":23,"er":22,"era":8.74,"whip":2.34,"note":""},{"name":"윤산흠","g":22,"w":1,"l":1,"sv":0,"hld":2,"ip":"22","ipOuts":66,"h":21,"hr":3,"bb":13,"so":16,"r":17,"er":14,"era":5.73,"whip":1.55,"note":""},{"name":"쿠싱","g":16,"w":1,"l":2,"sv":4,"hld":0,"ip":"20 2/3","ipOuts":62,"h":20,"hr":3,"bb":6,"so":26,"r":11,"er":11,"era":4.79,"whip":1.26,"note":""},{"name":"권민규","g":17,"w":1,"l":0,"sv":0,"hld":0,"ip":"20 1/3","ipOuts":61,"h":26,"hr":2,"bb":10,"so":16,"r":10,"er":10,"era":4.43,"whip":1.77,"note":""},{"name":"원종혁","g":17,"w":1,"l":0,"sv":0,"hld":0,"ip":"17","ipOuts":51,"h":20,"hr":2,"bb":11,"so":11,"r":12,"er":9,"era":4.76,"whip":1.82,"note":""},{"name":"박재규","g":9,"w":0,"l":0,"sv":0,"hld":0,"ip":"7 2/3","ipOuts":23,"h":9,"hr":0,"bb":9,"so":4,"r":7,"er":7,"era":8.22,"whip":2.35,"note":""},{"name":"김도빈","g":6,"w":0,"l":1,"sv":0,"hld":1,"ip":"4","ipOuts":12,"h":3,"hr":0,"bb":10,"so":6,"r":11,"er":11,"era":24.75,"whip":3.25,"note":""},{"name":"이교훈","g":3,"w":0,"l":0,"sv":0,"hld":0,"ip":"3 2/3","ipOuts":11,"h":5,"hr":1,"bb":5,"so":4,"r":7,"er":5,"era":12.27,"whip":2.73,"note":""},{"name":"김범준","g":1,"w":0,"l":0,"sv":0,"hld":0,"ip":"2/3","ipOuts":2,"h":2,"hr":0,"bb":0,"so":0,"r":1,"er":1,"era":13.5,"whip":3.0,"note":""},{"name":"엄상백","g":1,"w":0,"l":0,"sv":0,"hld":0,"ip":"1/3","ipOuts":1,"h":2,"hr":0,"bb":0,"so":0,"r":1,"er":1,"era":27.0,"whip":6.0,"note":""},{"name":"하동준","g":1,"w":0,"l":0,"sv":0,"hld":0,"ip":"1/3","ipOuts":1,"h":0,"hr":0,"bb":1,"so":0,"r":0,"er":0,"era":0.0,"whip":3.0,"note":""}],"games":[{"date":"2026-03-28","opp":"키움","stadium":"대전","result":"승 10-9","type":"타자","player":"문현빈","summary":"5타수 3안타 3타점 1득점 (2루타 2개)","note":"개막전 · 연장 11회"},{"date":"2026-03-28","opp":"키움","stadium":"대전","result":"승 10-9","type":"타자","player":"심우준","summary":"4타수 2안타 3타점 3득점 (1호 3점 홈런)","note":"개막전 · 연장 11회"},{"date":"2026-03-28","opp":"키움","stadium":"대전","result":"승 10-9","type":"타자","player":"채은성","summary":"4타수 2안타 1타점 2득점 (1호 1점 홈런)","note":"개막전 · 연장 11회"},{"date":"2026-03-28","opp":"키움","stadium":"대전","result":"승 10-9","type":"타자","player":"강백호","summary":"6타수 1안타 1타점 (11회 2사 2루 중전 안타)","note":"결승타"},{"date":"2026-03-28","opp":"키움","stadium":"대전","result":"승 10-9","type":"투수","player":"원종혁","summary":"1/3이닝 1피안타 무실점","note":"승리투수"},{"date":"2026-03-29","opp":"키움","stadium":"대전","result":"승 10-4","type":"타자","player":"강백호","summary":"5타수 2안타 5타점 1득점 (1호 2점 홈런)","note":""},{"date":"2026-03-29","opp":"키움","stadium":"대전","result":"승 10-4","type":"투수","player":"왕옌청","summary":"5 1/3이닝 4피안타 2사구 5삼진 3실점 3자책","note":"승리투수"},{"date":"2026-04-03","opp":"두산","stadium":"잠실","result":"승 11-6","type":"타자","player":"페라자","summary":"5타수 2안타 3타점 1득점 (1호 2점 홈런)","note":""},{"date":"2026-04-03","opp":"두산","stadium":"잠실","result":"승 11-6","type":"타자","player":"채은성","summary":"4타수 3안타 1타점 1득점 (2루타 1개)","note":""},{"date":"2026-04-03","opp":"두산","stadium":"잠실","result":"승 11-6","type":"타자","player":"최재훈","summary":"4타수 1안타 3타점 2득점","note":"결승타 (2회 만루 밀어내기 사구)"},{"date":"2026-04-03","opp":"두산","stadium":"잠실","result":"승 11-6","type":"투수","player":"에르난데스","summary":"5 1/3이닝 5피안타 3사구 3삼진 3실점 3자책","note":"승리투수"},{"date":"2026-05-28","opp":"NC","stadium":"창원","result":"승 18-7","type":"타자","player":"김태연","summary":"4타수 3안타 4타점 4득점 (3호 1점 홈런 · 3루타)","note":"시즌 팀 최다 18득점"},{"date":"2026-05-28","opp":"NC","stadium":"창원","result":"승 18-7","type":"타자","player":"강백호","summary":"4타수 2안타 4타점 1득점 (11호 1점 홈런)","note":"결승타 (7회 2사 만루 2루타)"},{"date":"2026-05-28","opp":"NC","stadium":"창원","result":"승 18-7","type":"타자","player":"노시환","summary":"4타수 2안타 3타점 2득점 (2루타 1개)","note":"시즌 팀 최다 18득점"},{"date":"2026-05-28","opp":"NC","stadium":"창원","result":"승 18-7","type":"투수","player":"황준서","summary":"2이닝 4피안타 1피홈런 3삼진 1실점 1자책","note":"승리투수"},{"date":"2026-05-30","opp":"SSG","stadium":"대전","result":"승 13-10","type":"타자","player":"강백호","summary":"5타수 3안타 5타점 1득점 (2루타 1개)","note":"결승타 (1회 1사 2,3루 우전 안타)"},{"date":"2026-05-30","opp":"SSG","stadium":"대전","result":"승 13-10","type":"타자","player":"이원석","summary":"5타수 3안타 4득점 (2루타 1개)","note":""},{"date":"2026-05-30","opp":"SSG","stadium":"대전","result":"승 13-10","type":"타자","player":"허인서","summary":"1타수 1안타 2타점 1득점 (11호 2점 홈런)","note":""},{"date":"2026-05-30","opp":"SSG","stadium":"대전","result":"승 13-10","type":"투수","player":"류현진","summary":"5이닝 5피안타 2사구 2삼진 2실점 1자책","note":"승리투수"},{"date":"2026-05-30","opp":"SSG","stadium":"대전","result":"승 13-10","type":"투수","player":"이민우","summary":"1 1/3이닝 무피안타 무실점","note":"세이브 (시즌 4세)"},{"date":"2026-08-21","opp":"LG","stadium":"대전","result":"승 15-11","type":"타자","player":"문현빈","summary":"6타수 4안타 4타점 3득점 (2루타 2개)","note":""},{"date":"2026-08-21","opp":"LG","stadium":"대전","result":"승 15-11","type":"타자","player":"김태연","summary":"5타수 2안타 3타점 2득점 (10호 1점 홈런)","note":"결승타 (8회 2사 1,3루 중전 안타)"},{"date":"2026-08-21","opp":"LG","stadium":"대전","result":"승 15-11","type":"타자","player":"한지윤","summary":"6타수 3안타 2타점 2득점 (2루타 1개)","note":""},{"date":"2026-08-21","opp":"LG","stadium":"대전","result":"승 15-11","type":"타자","player":"채은성","summary":"5타수 3안타 1타점 1득점","note":""},{"date":"2026-09-09","opp":"LG","stadium":"대전","result":"승 19-3","type":"타자","player":"허인서","summary":"5타수 3안타 4타점 1득점","note":"결승타 (4회 무사 만루 좌전 안타)"},{"date":"2026-09-09","opp":"LG","stadium":"대전","result":"승 19-3","type":"타자","player":"한지윤","summary":"1타수 1안타 4타점 1득점 (4호 8회 4점 홈런)","note":"시즌 팀 최다 19득점"},{"date":"2026-09-09","opp":"LG","stadium":"대전","result":"승 19-3","type":"타자","player":"문현빈","summary":"3타수 2안타 2타점 3득점 (2루타 1개)","note":""},{"date":"2026-09-09","opp":"LG","stadium":"대전","result":"승 19-3","type":"투수","player":"왕옌청","summary":"6이닝 7피안타 1사구 1삼진 1실점 1자책","note":"승리투수"},{"date":"2026-10-06","opp":"SSG","stadium":"대전","result":"승 9-2","type":"타자","player":"박정현","summary":"4타수 1안타 2타점 1득점 (11호 2점 홈런)","note":"결승타"},{"date":"2026-10-06","opp":"SSG","stadium":"대전","result":"승 9-2","type":"타자","player":"노시환","summary":"4타수 2안타 3타점 1득점 (28호 1점 홈런)","note":""},{"date":"2026-10-06","opp":"SSG","stadium":"대전","result":"승 9-2","type":"타자","player":"유민","summary":"2타수 2안타 1타점 3득점 (3호 1점 홈런)","note":""},{"date":"2026-10-06","opp":"SSG","stadium":"대전","result":"승 9-2","type":"투수","player":"화이트","summary":"5 2/3이닝 6피안타 4사구 4삼진 2실점 2자책","note":"승리투수"},{"date":"2026-10-10","opp":"NC","stadium":"대전","result":"패 8-9","type":"타자","player":"최인호","summary":"6타수 4안타 3타점 2득점 (5호 1점 홈런)","note":"시즌 최종전"},{"date":"2026-10-10","opp":"NC","stadium":"대전","result":"패 8-9","type":"투수","player":"황준서","summary":"3 1/3이닝 4피안타 1피홈런 3사구 4삼진 5실점 3자책","note":"패전투수 · 시즌 최종전"}]};
+  var recData = RECORDS_FALLBACK;
+  var recSource = "fallback"; /* fallback | sheet */
+  var recFetchState = 0; /* 0=아직, 1=불러오는 중, 2=성공, 3=실패(내장 데이터 유지) */
+  var recMode = false;
+  var recTab = "batters"; /* batters | pitchers | games */
+  var recState = {
+    batters: { scope: "main", sort: "pa", dir: "desc", q: "" },
+    pitchers: { scope: "main", sort: "ipOuts", dir: "desc", q: "" },
+    games: { q: "" }
+  };
+
+  var REC_BATTER_COLS = [
+    { key: "name", label: "선수명", cls: "col-name" },
+    { key: "avg", label: "타율", cls: "num", fmt: "avg" },
+    { key: "hr", label: "홈런", cls: "num" },
+    { key: "rbi", label: "타점", cls: "num" },
+    { key: "ops", label: "OPS", cls: "num", fmt: "ops" },
+    { key: "h", label: "안타", cls: "num" },
+    { key: "r", label: "득점", cls: "num" },
+    { key: "sb", label: "도루", cls: "num" },
+    { key: "bb", label: "볼넷", cls: "num" },
+    { key: "so", label: "삼진", cls: "num" },
+    { key: "obp", label: "출루율", cls: "num", fmt: "avg" },
+    { key: "slg", label: "장타율", cls: "num", fmt: "avg" },
+    { key: "g", label: "경기", cls: "num" },
+    { key: "pa", label: "타석", cls: "num" },
+    { key: "ab", label: "타수", cls: "num" },
+    { key: "b2", label: "2루타", cls: "num" },
+    { key: "b3", label: "3루타", cls: "num" }
+  ];
+
+  var REC_PITCHER_COLS = [
+    { key: "name", label: "선수명", cls: "col-name" },
+    { key: "era", label: "ERA", cls: "num", fmt: "era" },
+    { key: "w", label: "승", cls: "num" },
+    { key: "l", label: "패", cls: "num" },
+    { key: "sv", label: "세이브", cls: "num" },
+    { key: "hld", label: "홀드", cls: "num" },
+    { key: "so", label: "삼진", cls: "num" },
+    { key: "ip", label: "이닝", cls: "num" },
+    { key: "g", label: "경기", cls: "num" },
+    { key: "whip", label: "WHIP", cls: "num", fmt: "era" },
+    { key: "h", label: "피안타", cls: "num" },
+    { key: "hr", label: "피홈런", cls: "num" },
+    { key: "bb", label: "볼넷", cls: "num" },
+    { key: "r", label: "실점", cls: "num" },
+    { key: "er", label: "자책", cls: "num" }
+  ];
+
+  var REC_SORTS = {
+    batters: [
+      { key: "pa", label: "타석" }, { key: "avg", label: "타율" }, { key: "hr", label: "홈런" },
+      { key: "rbi", label: "타점" }, { key: "ops", label: "OPS" }, { key: "h", label: "안타" }
+    ],
+    pitchers: [
+      { key: "ipOuts", label: "이닝" }, { key: "era", label: "ERA" }, { key: "w", label: "승" },
+      { key: "so", label: "삼진" }, { key: "sv", label: "세이브" }, { key: "hld", label: "홀드" }
+    ]
+  };
+
+  function recFmt(v, fmt){
+    if(v === null || v === undefined || v === "") return "-";
+    var n = Number(v);
+    if(isNaN(n)) return esc(String(v));
+    if(fmt === "avg" || fmt === "ops") return n.toFixed(3);
+    if(fmt === "era") return n.toFixed(2);
+    return String(v);
+  }
+  function recIsMainBatter(b){ return (b.g || 0) >= 50 || (b.pa || 0) >= 150; }
+  function recIsMainPitcher(p){ return (p.ipOuts || 0) >= 90 || (p.g || 0) >= 40; }
+
+  function recSortList(list, key, dir){
+    var sign = dir === "asc" ? 1 : -1;
+    return list.slice().sort(function(a, b){
+      var av = a[key], bv = b[key];
+      var an = (av === null || av === undefined || av === "") ? null : Number(av);
+      var bn = (bv === null || bv === undefined || bv === "") ? null : Number(bv);
+      if(an === null && bn === null) return 0;
+      if(an === null) return 1;
+      if(bn === null) return -1;
+      if(an !== bn) return (an - bn) * sign;
+      return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+    });
+  }
+
+  function recFiltered(){
+    var s = recState[recTab];
+    var q = (s.q || "").trim().toLowerCase();
+    if(recTab === "games"){
+      var rows = (recData.games || []).slice();
+      if(q){
+        rows = rows.filter(function(g){
+          return [g.date, g.opp, g.stadium, g.result, g.type, g.player, g.summary, g.note].join(" ").toLowerCase().indexOf(q) >= 0;
+        });
+      }
+      rows.sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
+      return rows;
+    }
+    var list = recTab === "batters" ? (recData.batters || []) : (recData.pitchers || []);
+    if(s.scope !== "all"){
+      list = list.filter(recTab === "batters" ? recIsMainBatter : recIsMainPitcher);
+    }
+    if(q){
+      list = list.filter(function(p){ return String(p.name || "").toLowerCase().indexOf(q) >= 0; });
+    }
+    return recSortList(list, s.sort, s.dir);
+  }
+
+  function recBatterTable(rows){
+    var head = REC_BATTER_COLS.map(function(c){
+      return '<th scope="col" class="' + c.cls + '">' + c.label + '</th>';
+    }).join("");
+    var body = rows.map(function(b){
+      var tds = REC_BATTER_COLS.map(function(c){
+        if(c.key === "name"){
+          return '<th scope="row" class="col-name"' + (b.note ? ' title="' + esc(b.note) + '"' : '') + '>' + esc(b.name) + '</th>';
+        }
+        return '<td class="' + c.cls + '">' + recFmt(b[c.key], c.fmt) + '</td>';
+      }).join("");
+      return '<tr>' + tds + '</tr>';
+    }).join("");
+    if(!rows.length) body = '<tr><td class="rec-empty" colspan="' + REC_BATTER_COLS.length + '">검색 결과가 없습니다.</td></tr>';
+    return '<table class="rec-table rec-batters"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>';
+  }
+
+  function recPitcherTable(rows){
+    var head = REC_PITCHER_COLS.map(function(c){
+      return '<th scope="col" class="' + c.cls + '">' + c.label + '</th>';
+    }).join("");
+    var body = rows.map(function(p){
+      var tds = REC_PITCHER_COLS.map(function(c){
+        if(c.key === "name"){
+          return '<th scope="row" class="col-name"' + (p.note ? ' title="' + esc(p.note) + '"' : '') + '>' + esc(p.name) + '</th>';
+        }
+        return '<td class="' + c.cls + '">' + recFmt(p[c.key], c.fmt) + '</td>';
+      }).join("");
+      return '<tr>' + tds + '</tr>';
+    }).join("");
+    if(!rows.length) body = '<tr><td class="rec-empty" colspan="' + REC_PITCHER_COLS.length + '">검색 결과가 없습니다.</td></tr>';
+    return '<table class="rec-table rec-pitchers"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>';
+  }
+
+  function recGamesTable(rows){
+    var head = '<tr>' +
+      '<th scope="col" class="col-name">경기일자</th>' +
+      '<th scope="col">상대팀</th>' +
+      '<th scope="col">구장</th>' +
+      '<th scope="col">경기결과</th>' +
+      '<th scope="col">구분</th>' +
+      '<th scope="col">선수명</th>' +
+      '<th scope="col" class="col-summary">당일성적요약</th>' +
+      '<th scope="col" class="col-note">비고</th>' +
+    '</tr>';
+    var body = rows.map(function(g){
+      return '<tr>' +
+        '<th scope="row" class="col-name">' + esc(String(g.date || "")) + '</th>' +
+        '<td>' + esc(g.opp || "") + '</td>' +
+        '<td>' + esc(g.stadium || "") + '</td>' +
+        '<td>' + esc(g.result || "") + '</td>' +
+        '<td>' + esc(g.type || "") + '</td>' +
+        '<td>' + esc(g.player || "") + '</td>' +
+        '<td class="col-summary">' + esc(g.summary || "") + '</td>' +
+        '<td class="col-note">' + esc(g.note || "") + '</td>' +
+      '</tr>';
+    }).join("");
+    if(!rows.length) body = '<tr><td class="rec-empty" colspan="8">검색 결과가 없습니다.</td></tr>';
+    return '<table class="rec-table games"><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+  }
+
+  function recBodyHTML(){
+    var rows = recFiltered();
+    var html = "";
+    if(recTab === "games"){
+      var gTotal = (recData.games || []).length;
+      html += '<div class="rec-count"><span>2026 실제 주요 경기 <b>' + gTotal + '</b>건 · 표시 <b>' + rows.length + '</b>행</span><span>최신 경기부터</span></div>';
+      html += '<div class="rec-table-wrap">' + recGamesTable(rows) + '</div>';
+      html += '<p class="rec-hint">◀ 표를 좌우로 밀면 상대팀·구장·비고까지 볼 수 있습니다 ▶</p>';
+      return html;
+    }
+    var total = recTab === "batters" ? (recData.batters || []).length : (recData.pitchers || []).length;
+    var st = recState[recTab];
+    var sortMeta = null;
+    var sl = REC_SORTS[recTab];
+    for(var si2 = 0; si2 < sl.length; si2++){ if(sl[si2].key === st.sort) sortMeta = sl[si2]; }
+    var sortLabel = (sortMeta ? sortMeta.label : st.sort) + (st.dir === "asc" ? " ▲" : " ▼");
+    html += '<div class="rec-count"><span>' + (st.scope === "main" ? "주전·주요" : "전체") + ' <b>' + rows.length + '</b>명' +
+      (st.scope === "main" ? ' <small>(전체 ' + total + '명)</small>' : '') + '</span><span>정렬: ' + sortLabel + '</span></div>';
+    html += '<div class="rec-table-wrap">' + (recTab === "batters" ? recBatterTable(rows) : recPitcherTable(rows)) + '</div>';
+    html += '<p class="rec-hint">◀ 표를 좌우로 밀면 모든 항목을 볼 수 있습니다 ▶</p>';
+    var notes = [];
+    if(recTab === "batters" && st.scope === "all"){
+      notes.push("이도훈: 대주자·수비 출전(타석 0 · 17경기 6득점)");
+    }
+    if(recTab === "pitchers" && st.scope === "all"){
+      notes.push("박준영 2명은 등번호로 구분(96번 · 68번)");
+    }
+    if(notes.length) html += '<p class="rec-legend">※ ' + notes.join(" · ") + '</p>';
+    return html;
+  }
+
+  function recSubtabsHTML(){
+    var tabs = [["batters", "타자 기록"], ["pitchers", "투수 기록"], ["games", "경기별 기록"]];
+    return '<div class="rec-subtabs" role="tablist" aria-label="기록 종류">' + tabs.map(function(t){
+      var on = recTab === t[0];
+      return '<button class="rec-subtab' + (on ? ' is-on' : '') + '" type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-rectab="' + t[0] + '">' + t[1] + '</button>';
+    }).join("") + '</div>';
+  }
+
+  function recToolsHTML(){
+    var s = recState[recTab];
+    if(recTab === "games"){
+      return '<div class="rec-tools">' +
+        '<label class="rec-search"><span class="sr-only">선수명·상대팀 검색</span>' +
+          '<input type="search" id="recSearch" placeholder="선수명·상대팀·구장 검색" autocomplete="off" value="' + esc(s.q) + '"></label>' +
+      '</div>';
+    }
+    return '<div class="rec-tools">' +
+      '<div class="rec-scope" role="group" aria-label="선수 범위">' +
+        '<button class="rec-scope-btn' + (s.scope === 'main' ? ' is-on' : '') + '" type="button" data-recscope="main" aria-pressed="' + (s.scope === 'main' ? 'true' : 'false') + '">주전·주요</button>' +
+        '<button class="rec-scope-btn' + (s.scope === 'all' ? ' is-on' : '') + '" type="button" data-recscope="all" aria-pressed="' + (s.scope === 'all' ? 'true' : 'false') + '">전체</button>' +
+      '</div>' +
+      '<label class="rec-search"><span class="sr-only">선수명 검색</span>' +
+        '<input type="search" id="recSearch" placeholder="선수명 검색" autocomplete="off" value="' + esc(s.q) + '"></label>' +
+    '</div>';
+  }
+
+  function recSortHTML(){
+    if(recTab === "games") return '';
+    var s = recState[recTab];
+    var btns = REC_SORTS[recTab].map(function(o){
+      var on = s.sort === o.key;
+      var arrow = on ? (s.dir === "asc" ? " ▲" : " ▼") : "";
+      return '<button class="rec-sort' + (on ? ' is-on' : '') + '" type="button" data-recsort="' + o.key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + o.label + arrow + '</button>';
+    }).join("");
+    return '<div class="rec-sortbar"><span class="rec-sort-label">정렬</span>' + btns + '</div>';
+  }
+
+  function paintRecBadge(){
+    var b = document.getElementById("recBadge");
+    if(!b) return;
+    if(recSource === "sheet"){
+      b.className = "rec-badge is-live";
+      b.textContent = "구글 시트 자동 연동";
+    }else{
+      b.className = "rec-badge";
+      b.textContent = recFetchState === 1 ? "시트 불러오는 중…" : "내장 데이터 (오프라인)";
+    }
+  }
+
+  function renderRecordsBody(){
+    var el = document.getElementById("recBody");
+    if(el) el.innerHTML = recBodyHTML();
+  }
+
+  function renderRecordsPage(opts){
+    opts = opts || {};
+    var d = recData || RECORDS_FALLBACK;
+    var season = d.season || "2026";
+    var team = REC_TEAM_2026;
+    var teamHtml = season === "2026" ?
+      '<div class="rec-team" aria-label="2026 팀 성적 요약">' +
+        '<span>정규시즌 <b>' + team.rank + '위</b></span>' +
+        '<span><b>' + team.w + '승</b> ' + team.d + '무 <b>' + team.l + '패</b></span>' +
+        '<span>팀 타율 <b>' + team.avg + '</b></span>' +
+        '<span>팀 홈런 <b>' + team.hr + '</b>개 (1위)</span>' +
+        '<span>팀 ERA <b>' + team.era + '</b></span>' +
+      '</div>' : '';
+    recordsPage.innerHTML =
+      '<div class="page-inner records-inner">' +
+        '<div class="rec-topline"><span>독수리 스포츠 · 시즌 결산</span><span>' + esc(season) + ' 정규시즌 최종 기록</span></div>' +
+        '<h1 class="rec-title"><span class="rec-title-emoji" aria-hidden="true">📊</span> 선수 <em>기록실</em></h1>' +
+        issueBarHTML() +
+        teamHtml +
+        '<p class="rec-source"><span class="rec-badge" id="recBadge"></span><span>출처: KBO 기록실(koreabaseball.com) · ' + esc(season) + ' 정규시즌 최종</span></p>' +
+        recSubtabsHTML() +
+        recToolsHTML() +
+        recSortHTML() +
+        '<div id="recBody">' + recBodyHTML() + '</div>' +
+        '<footer class="rec-foot">' +
+          '<p class="rec-legend">※ <b>주전·주요</b> 기준 — 타자: 경기 50 이상 또는 타석 150 이상 · 투수: 30이닝 이상 또는 경기 40 이상. <b>전체</b>를 누르면 2026 시즌 1군 출전 선수를 모두 봅니다.</p>' +
+          '<p class="rec-legend">※ 표의 선수명~주요 지표를 누르면 정렬되고, 선수명 검색으로 원하는 선수만 볼 수 있습니다. 2027 시즌에는 구글 시트 <b>독수리_스포츠_선수_기록실</b>에 행을 추가하면 웹 사이트에 자동 반영됩니다.</p>' +
+          '<p class="legal-note">' + LEGAL_NOTE + '</p>' +
+        '</footer>' +
+      '</div>';
+    if(opts.resetScroll) recordsPage.scrollTop = 0;
+    paintRecBadge();
+  }
+
+  function loadRecordsData(){
+    if(recFetchState === 1 || recFetchState === 2) return;
+    recFetchState = 1;
+    paintRecBadge();
+    var settled = false;
+    var timer = setTimeout(function(){
+      if(!settled){ settled = true; recFetchState = 3; paintRecBadge(); }
+    }, 6000);
+    try{
+      if(typeof fetch !== "function"){ settled = true; clearTimeout(timer); recFetchState = 3; paintRecBadge(); return; }
+      fetch(REC_API_URL, { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(d){
+        if(settled) return;
+        settled = true; clearTimeout(timer);
+        if(d && d.ok && d.batters && d.batters.length && d.pitchers && d.pitchers.length){
+          recData = d;
+          recSource = "sheet";
+          recFetchState = 2;
+          if(recMode){ renderRecordsBody(); paintRecBadge(); }
+        }else{
+          recFetchState = 3;
+          paintRecBadge();
+        }
+      }).catch(function(){
+        if(settled) return;
+        settled = true; clearTimeout(timer); recFetchState = 3; paintRecBadge();
+      });
+    }catch(e){
+      settled = true; clearTimeout(timer); recFetchState = 3; paintRecBadge();
+    }
+  }
+
+  function openRecords(){
+    if(flipping) return;
+    recMode = true;
+    document.body.classList.add("records-open");
+    recordsPage.hidden = false;
+    renderRecordsPage({ resetScroll: true });
+    loadRecordsData();
+    live.textContent = "선수 기록실";
+  }
+
+  function closeRecords(){
+    if(!recMode) return;
+    recMode = false;
+    document.body.classList.remove("records-open");
+    recordsPage.hidden = true;
+  }
+
+  recordsPage.addEventListener("input", function(e){
+    var t = e.target;
+    if(t && t.id === "recSearch"){
+      if(recTab === "games") recState.games.q = t.value;
+      else recState[recTab].q = t.value;
+      renderRecordsBody();
+    }
+  });
+
   function renderPage(idx){
     if(idx === 0) return renderCover();
     return renderArticle(ARTICLES[idx - 1], idx);
@@ -1820,6 +2240,7 @@ button{ font:inherit; color:inherit; }
   }
 
   function navigate(target){
+    if(recMode) return;
     target = Math.max(0, Math.min(TOTAL - 1, target));
     if(flipping || target === cur) return;
 
@@ -1906,17 +2327,54 @@ button{ font:inherit; color:inherit; }
 
   /* ── 입력: 표지 기사 터치 · 감정표현 버튼 ─────────── */
   stage.addEventListener("click", function(e){
-    var rb = e.target.closest ? e.target.closest(".react-btn") : null;
+    if(!e.target.closest) return;
+    var rectab = e.target.closest(".rec-subtab");
+    if(rectab && recordsPage.contains(rectab)){
+      recTab = rectab.getAttribute("data-rectab");
+      renderRecordsPage({ resetScroll: true });
+      return;
+    }
+    var scopeBtn = e.target.closest(".rec-scope-btn");
+    if(scopeBtn && recordsPage.contains(scopeBtn)){
+      if(recTab === "batters" || recTab === "pitchers") recState[recTab].scope = scopeBtn.getAttribute("data-recscope");
+      var sbtns = recordsPage.querySelectorAll(".rec-scope-btn");
+      for(var si = 0; si < sbtns.length; si++){
+        var son = sbtns[si].getAttribute("data-recscope") === recState[recTab].scope;
+        if(son) sbtns[si].classList.add("is-on"); else sbtns[si].classList.remove("is-on");
+        sbtns[si].setAttribute("aria-pressed", son ? "true" : "false");
+      }
+      renderRecordsBody();
+      return;
+    }
+    var sortBtn = e.target.closest(".rec-sort");
+    if(sortBtn && recordsPage.contains(sortBtn)){
+      var skey = sortBtn.getAttribute("data-recsort");
+      var sst = recState[recTab];
+      if(sst.sort === skey){ sst.dir = sst.dir === "asc" ? "desc" : "asc"; }
+      else { sst.sort = skey; sst.dir = (skey === "era") ? "asc" : "desc"; }
+      renderRecordsPage();
+      return;
+    }
+    var rb = e.target.closest(".react-btn");
     if(rb){
       if(!flipping && pageCur.contains(rb)) onReactClick(rb);
       return;
     }
-    var itab = e.target.closest ? e.target.closest(".issue-tab") : null;
+    var itab = e.target.closest(".issue-tab");
     if(itab){
-      if(!flipping && pageCur.contains(itab)) switchIssue(parseInt(itab.getAttribute("data-issue"), 10));
+      if(flipping) return;
+      if(itab.getAttribute("data-records")){
+        if(!recMode) openRecords();
+        return;
+      }
+      var iidx = parseInt(itab.getAttribute("data-issue"), 10);
+      if(isNaN(iidx)) return;
+      if(recordsPage.contains(itab)){ closeRecords(); switchIssue(iidx); return; }
+      if(pageCur.contains(itab)) switchIssue(iidx);
       return;
     }
-    var btn = e.target.closest ? e.target.closest("[data-open]") : null;
+    if(recMode) return;
+    var btn = e.target.closest("[data-open]");
     if(!btn) return;
     var id = parseInt(btn.getAttribute("data-open"), 10);
     if(!isNaN(id)) navigate(id);
@@ -1929,6 +2387,7 @@ button{ font:inherit; color:inherit; }
 
   /* ── 입력: 키보드 방향키 ──────────────────────────── */
   document.addEventListener("keydown", function(e){
+    if(recMode) return;
     var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
     if(tag === "input" || tag === "textarea" || tag === "select") return;
     if(e.key === "ArrowRight" || e.key === "PageDown"){
@@ -1946,12 +2405,13 @@ button{ font:inherit; color:inherit; }
   /* ── 입력: 좌우 스와이프(터치·마우스 드래그) ──────── */
   var drag = null;
   stage.addEventListener("pointerdown", function(e){
+    if(recMode) return;
     if(e.pointerType === "mouse" && e.button !== 0) return;
     if(flipping) return;
     drag = { x:e.clientX, y:e.clientY, t:Date.now(), id:e.pointerId };
   });
   stage.addEventListener("pointerup", function(e){
-    if(!drag || e.pointerId !== drag.id) return;
+    if(recMode || !drag || e.pointerId !== drag.id) return;
     var dx = e.clientX - drag.x;
     var dy = e.clientY - drag.y;
     var dt = Date.now() - drag.t;
