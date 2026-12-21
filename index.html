@@ -250,7 +250,7 @@ button{ font:inherit; color:inherit; }
 }
 .stamp-extra small{ display:block; font-size:7.5px; letter-spacing:.14em; text-align:center; margin-top:1px; }
 
-/* ── 1면 호수 선택 바(호수 아카이브) ─────────────── */
+/* ── 호수 선택 바(3칸 고정: 최신 호 · 지난 호 보관함 · 선수 기록실) ── */
 .issue-bar{
   display:flex; gap:6px; align-items:stretch;
   margin:0 0 4px; padding:3px 0 7px;
@@ -259,11 +259,11 @@ button{ font:inherit; color:inherit; }
 .issue-tab{
   position:relative; flex:1 1 0; min-width:0; min-height:44px;
   display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:1px 4px;
-  padding:6px 8px; cursor:pointer; touch-action:manipulation; text-align:center;
-  font-family:var(--f-sign); font-size:clamp(11.5px,3.3vw,14px); line-height:1.25; letter-spacing:.02em;
+  padding:6px 6px; cursor:pointer; touch-action:manipulation; text-align:center;
+  font-family:var(--f-sign); font-size:clamp(11px,3.1vw,14px); line-height:1.25; letter-spacing:.01em;
   color:var(--ink); background:var(--paper-hi);
   border:2px solid var(--ink); border-radius:2px; box-shadow:2px 2px 0 var(--ink);
-  word-break:keep-all;
+  word-break:keep-all; overflow-wrap:anywhere;
 }
 .issue-tab:active{ transform:translate(2px,2px); box-shadow:none; }
 .issue-tab.is-active{
@@ -273,17 +273,90 @@ button{ font:inherit; color:inherit; }
 .issue-tab.is-active:active{ transform:none; }
 .issue-tab .it-label{ min-width:0; }
 .issue-tab .it-tag{
+  flex:0 0 auto;
   font-family:var(--f-num); font-weight:700; font-size:.82em; letter-spacing:0;
   padding:1px 4px; border:1px solid currentColor; border-radius:2px; line-height:1.15;
 }
+.issue-tab .it-caret{
+  flex:0 0 auto; display:inline-block; font-family:var(--f-num); font-size:.85em; line-height:1;
+  transform:translateY(-1px);
+}
+.issue-tab.it-archive[aria-expanded="true"]{
+  border-color:var(--orange-deep); box-shadow:2px 2px 0 var(--orange-deep);
+}
 .issue-enter{ animation:issueIn .34s ease-out both; }
 @keyframes issueIn{ 0%{ opacity:.25; transform:translateY(8px); } 100%{ opacity:1; transform:none; } }
+
+/* ── 지난 호 보관함(아카이브) 시트/모달 ── */
+.archive-modal{ position:fixed; inset:0; z-index:80; display:flex; align-items:flex-end; justify-content:center; }
+.archive-modal[hidden]{ display:none; }
+.archive-backdrop{ position:absolute; inset:0; background:rgba(12,9,4,.62); animation:archiveFade .18s ease-out both; }
+.archive-sheet{
+  position:relative; width:100%; max-width:560px; max-height:82vh; overflow-y:auto;
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  margin:0 10px calc(10px + env(safe-area-inset-bottom));
+  background-color:var(--paper-hi);
+  background-image:var(--noise), linear-gradient(180deg, var(--paper-hi), var(--paper));
+  background-size:240px 240px, 100% 100%;
+  color:var(--ink);
+  border:2px solid var(--ink); border-top:7px solid var(--orange); border-radius:2px;
+  box-shadow:5px 5px 0 var(--ink);
+  animation:archiveUp .24s cubic-bezier(.2,.9,.3,1) both;
+}
+@keyframes archiveFade{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes archiveUp{ from{ opacity:.4; transform:translateY(26px); } to{ opacity:1; transform:none; } }
+.archive-head{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:12px 14px 10px; border-bottom:3px double var(--ink);
+}
+.archive-kicker{ display:block; font-family:var(--f-sign); font-size:11.5px; letter-spacing:.1em; color:var(--orange-ink); }
+.archive-title{ margin:2px 0 0; font-family:var(--f-head); font-weight:400; font-size:clamp(20px,5.6vw,26px); line-height:1.1; }
+.archive-close{
+  flex:0 0 auto; width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center;
+  font-family:var(--f-sign); font-size:18px; line-height:1;
+  color:var(--ink); background:var(--paper-hi);
+  border:2px solid var(--ink); border-radius:2px; box-shadow:2px 2px 0 var(--ink);
+  cursor:pointer; touch-action:manipulation;
+}
+.archive-close:active{ transform:translate(2px,2px); box-shadow:none; }
+.archive-list{ display:flex; flex-direction:column; gap:8px; padding:12px 14px 6px; }
+.archive-item{
+  display:flex; align-items:center; gap:10px; width:100%; min-height:56px;
+  padding:9px 10px; text-align:left; cursor:pointer; touch-action:manipulation;
+  color:var(--ink); background:var(--paper-hi);
+  border:2px solid var(--ink); border-radius:2px; box-shadow:3px 3px 0 var(--ink);
+}
+.archive-item:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+.archive-item.is-current{ border-color:var(--orange-deep); background:var(--paper); box-shadow:3px 3px 0 var(--orange-deep); }
+.ai-no{
+  flex:0 0 auto; min-width:48px; padding:5px 6px; text-align:center;
+  font-family:var(--f-head); font-size:16px; line-height:1.1;
+  color:var(--on-orange); background:var(--orange); border:1.5px solid var(--orange-deep); border-radius:2px;
+}
+.archive-item.is-current .ai-no{ background:var(--block-bg); color:var(--block-fg); border-color:var(--block-bg); }
+.ai-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.ai-title{ font-family:var(--f-sign); font-size:15px; line-height:1.3; color:var(--ink); word-break:keep-all; }
+.ai-meta{ font-family:var(--f-num); font-size:11px; letter-spacing:.01em; color:var(--ink-faint); }
+.ai-now{
+  flex:0 0 auto; font-family:var(--f-sign); font-size:11px; letter-spacing:.04em;
+  color:var(--orange-ink); border:1.5px solid var(--orange-ink); border-radius:2px; padding:2px 4px; white-space:nowrap;
+}
+.ai-arrow{ flex:0 0 auto; font-family:var(--f-num); font-size:11px; color:var(--ink-faint); }
+.archive-empty{ margin:0; padding:18px 4px; text-align:center; font-family:var(--f-sign); font-size:14px; color:var(--ink-faint); }
+.archive-foot{
+  margin:4px 14px 14px; padding-top:8px; border-top:1px solid var(--rule-soft);
+  font-family:var(--f-body); font-size:12px; line-height:1.55; color:var(--ink-faint);
+}
+body.archive-open{ overflow:hidden; }
+
 @media (min-width:760px){
-  .issue-tab{ font-size:15px; padding:8px 12px; }
+  .issue-tab{ font-size:15px; padding:8px 10px; }
   .issue-tab .it-tag{ font-size:12px; }
+  .archive-modal{ align-items:center; }
+  .archive-sheet{ margin:0 16px; }
 }
 @media (prefers-reduced-motion: reduce){
-  .issue-enter{ animation:none; }
+  .issue-enter, .archive-backdrop, .archive-sheet{ animation:none; }
 }
 
 .ticker{
@@ -730,6 +803,20 @@ body.records-open .stage{ touch-action:auto; }
     </div>
   </nav>
   <div class="sr-only" id="live" aria-live="polite"></div>
+  <div class="archive-modal" id="archiveModal" hidden>
+    <div class="archive-backdrop" data-archive-close="1"></div>
+    <section class="archive-sheet" role="dialog" aria-modal="true" aria-labelledby="archiveTitle">
+      <div class="archive-head">
+        <div>
+          <span class="archive-kicker">독수리 스포츠 · 호수 보관함</span>
+          <h2 class="archive-title" id="archiveTitle">📚 지난 호</h2>
+        </div>
+        <button class="archive-close" type="button" id="archiveClose" data-archive-close="1" aria-label="지난 호 목록 닫기">✕</button>
+      </div>
+      <div class="archive-list" id="archiveList"></div>
+      <p class="archive-foot">최신 호는 항상 첫 번째 버튼에서 바로 열립니다. 지난 호는 발간 번호가 큰 순서대로 보관됩니다.</p>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -1370,7 +1457,15 @@ body.records-open .stage{ touch-action:auto; }
   var REACT_TIMEOUT = 3500;
   var countCache = {}; /* "id_emo" → 마지막으로 확인한 카운트 */
 
-  var currentIssue = 0; /* 0 = 제3호(최신 호), 1 = 제2호, 2 = 제1호(창간호) */
+  /* 호수는 항상 발간 번호가 큰 순서(최신 → 지난 호)로 정렬하고, 가장 큰 no를 최신 호로 삼는다. */
+  ISSUES.sort(function(a, b){ return Number(b.no) - Number(a.no); });
+  var LATEST_INDEX = 0;
+  for(var _ii = 1; _ii < ISSUES.length; _ii++){
+    if(Number(ISSUES[_ii].no) > Number(ISSUES[LATEST_INDEX].no)) LATEST_INDEX = _ii;
+  }
+  for(var _ij = 0; _ij < ISSUES.length; _ij++){ ISSUES[_ij].latest = (_ij === LATEST_INDEX); }
+
+  var currentIssue = LATEST_INDEX; /* 기본 진입은 항상 최신 호 */
   var ARTICLES = ISSUES[currentIssue].articles;
   var TOTAL = ARTICLES.length + 1; /* 0 = 1면 표지, 1~10 = 기사면 */
   var cur = 0;
@@ -1389,6 +1484,10 @@ body.records-open .stage{ touch-action:auto; }
   var btnNext = document.getElementById("btnNext");
   var live = document.getElementById("live");
   var recordsPage = document.getElementById("recordsPage");
+  var archiveModal = document.getElementById("archiveModal");
+  var archiveList = document.getElementById("archiveList");
+  var archiveOpen = false;
+  var archiveLastFocus = null;
 
   function esc(s){
     return String(s).replace(/[&<>"]/g, function(c){
@@ -1682,19 +1781,107 @@ body.records-open .stage{ touch-action:auto; }
     return '<span class="' + cls + '" aria-label="읽음">완독</span>';
   }
 
+  function latestIssue(){ return ISSUES[LATEST_INDEX]; }
+
+  /* 지난 호 목록: 최신 호를 빼고 발간 번호가 큰 순서(최신 → 오래된 호) */
+  function pastIssues(){
+    var out = [];
+    for(var i = 0; i < ISSUES.length; i++){
+      if(i !== LATEST_INDEX) out.push({ idx:i, iss:ISSUES[i] });
+    }
+    out.sort(function(a, b){ return Number(b.iss.no) - Number(a.iss.no); });
+    return out;
+  }
+
+  /* 3칸 고정 호수 바: ① 최신 호 · ② 지난 호 보관함(지금 보는 지난 호 표시) · ③ 선수 기록실 */
   function issueBarHTML(){
-    var tabs = ISSUES.map(function(it, i){
-      var active = !recMode && i === currentIssue;
-      return '<button class="issue-tab' + (active ? ' is-active' : '') + '" type="button" data-issue="' + i + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
-        '<span class="it-label">' + esc(it.tabLabel) + '</span>' +
-        (it.latest ? ' <span class="it-tag">(최신)</span>' : '') +
-      '</button>';
-    }).join("");
-    tabs += '<button class="issue-tab it-records' + (recMode ? ' is-active' : '') + '" type="button" data-records="1" aria-pressed="' + (recMode ? 'true' : 'false') + '">' +
+    var latest = latestIssue();
+    var onLatest = !recMode && currentIssue === LATEST_INDEX;
+    var onPast = !recMode && currentIssue !== LATEST_INDEX;
+    var curPast = onPast ? ISSUES[currentIssue] : null;
+    var pastCount = Math.max(0, ISSUES.length - 1);
+
+    var html = '';
+    html += '<button class="issue-tab it-latest' + (onLatest ? ' is-active' : '') + '" type="button" data-issue="' + LATEST_INDEX + '" aria-pressed="' + (onLatest ? 'true' : 'false') + '" aria-label="최신 호 ' + esc(latest.issueNo + ' · ' + latest.subtitle) + ' 열기">' +
+      '<span class="it-label">' + esc(latest.tabLabel) + '</span>' +
+      '<span class="it-tag">최신</span>' +
+    '</button>';
+    html += '<button class="issue-tab it-archive' + (onPast ? ' is-active' : '') + '" type="button" data-archive-open="1" aria-haspopup="dialog" aria-expanded="false" aria-label="' +
+      (curPast ? esc(curPast.issueNo + ' · ' + curPast.subtitle + ' — 지난 호 목록 열기') : '지난 호 목록 열기') + '">' +
+      '<span class="it-label">' + (curPast ? esc(curPast.tabLabel) : '📚 지난 호' + (pastCount > 0 ? ' (' + pastCount + ')' : '')) + '</span>' +
+      '<span class="it-caret" aria-hidden="true">▾</span>' +
+    '</button>';
+    html += '<button class="issue-tab it-records' + (recMode ? ' is-active' : '') + '" type="button" data-records="1" aria-pressed="' + (recMode ? 'true' : 'false') + '">' +
       '<span class="it-label">📊 선수 기록실</span>' +
     '</button>';
-    return '<div class="issue-bar" role="group" aria-label="호수 · 선수 기록실 선택">' + tabs + '</div>';
+    return '<div class="issue-bar" role="group" aria-label="호수 · 선수 기록실 선택">' + html + '</div>';
   }
+
+  /* ── 지난 호 보관함 시트 ─────────────────────────── */
+  function renderArchiveList(){
+    var past = pastIssues();
+    if(!past.length){
+      archiveList.innerHTML = '<p class="archive-empty">아직 지난 호가 없습니다. 다음 호가 발간되면 여기에 보관됩니다.</p>';
+      return;
+    }
+    var curPastIdx = (!recMode && currentIssue !== LATEST_INDEX) ? currentIssue : -1;
+    archiveList.innerHTML = past.map(function(p){
+      var it = p.iss;
+      var on = p.idx === curPastIdx;
+      return '<button class="archive-item' + (on ? ' is-current' : '') + '" type="button" data-archive-issue="' + p.idx + '"' + (on ? ' aria-current="true"' : '') + '>' +
+        '<span class="ai-no">' + esc(it.issueNo) + '</span>' +
+        '<span class="ai-main">' +
+          '<span class="ai-title">' + esc(it.subtitle) + '</span>' +
+          '<span class="ai-meta">' + esc(it.dateLine || '') + ' · 기사 ' + (it.articles ? it.articles.length : 0) + '건</span>' +
+        '</span>' +
+        (on ? '<span class="ai-now">보는 중</span>' : '<span class="ai-arrow" aria-hidden="true">▶</span>') +
+      '</button>';
+    }).join("");
+  }
+
+  function setArchiveExpanded(v){
+    var openers = document.querySelectorAll("[data-archive-open]");
+    for(var i = 0; i < openers.length; i++) openers[i].setAttribute("aria-expanded", v ? "true" : "false");
+  }
+
+  function openArchive(){
+    if(flipping || archiveOpen) return;
+    archiveLastFocus = document.activeElement;
+    renderArchiveList();
+    archiveOpen = true;
+    archiveModal.hidden = false;
+    document.body.classList.add("archive-open");
+    setArchiveExpanded(true);
+    var first = archiveList.querySelector(".archive-item.is-current") || archiveList.querySelector(".archive-item") || document.getElementById("archiveClose");
+    if(first && first.focus){ try{ first.focus({ preventScroll:true }); }catch(e){ first.focus(); } }
+  }
+
+  function closeArchive(restoreFocus){
+    if(!archiveOpen) return;
+    archiveOpen = false;
+    archiveModal.hidden = true;
+    document.body.classList.remove("archive-open");
+    setArchiveExpanded(false);
+    if(restoreFocus !== false && archiveLastFocus && archiveLastFocus.focus){
+      try{ archiveLastFocus.focus({ preventScroll:true }); }catch(e){ /* 무시 */ }
+    }
+    archiveLastFocus = null;
+  }
+
+  function selectArchiveIssue(idx){
+    if(isNaN(idx) || idx < 0 || idx >= ISSUES.length || idx === LATEST_INDEX) return;
+    closeArchive(false);
+    if(recMode) closeRecords();
+    switchIssue(idx);
+    live.textContent = ISSUES[currentIssue].issueNo + " " + ISSUES[currentIssue].subtitle;
+  }
+
+  archiveModal.addEventListener("click", function(e){
+    if(!e.target.closest) return;
+    if(e.target.closest("[data-archive-close]")){ closeArchive(true); return; }
+    var item = e.target.closest("[data-archive-issue]");
+    if(item){ selectArchiveIssue(parseInt(item.getAttribute("data-archive-issue"), 10)); }
+  });
 
   function adBoxHTML(iss){
     var items = iss.ad.list.map(function(li){
@@ -2291,7 +2478,7 @@ body.records-open .stage{ touch-action:auto; }
     try{
       if(window.history && history.replaceState){
         var u = new URL(window.location.href);
-        if(iss.latest) u.searchParams.delete("issue");
+        if(currentIssue === LATEST_INDEX) u.searchParams.delete("issue");
         else u.searchParams.set("issue", String(iss.no));
         history.replaceState(null, "", u.pathname + u.search + u.hash);
       }
@@ -2313,6 +2500,8 @@ body.records-open .stage{ touch-action:auto; }
     updateIssueUrl();
   }
 
+  /* 기본 진입은 항상 최신 호(가장 큰 no). ?issue=N 딥링크만 예외로 그 호를 연다.
+     이전에 보던 호를 localStorage에 기억하지 않으므로, 새로 열면 언제나 최신 호가 먼저 나온다. */
   function initialIssueIndex(){
     try{
       var v = new URLSearchParams(window.location.search).get("issue");
@@ -2322,7 +2511,7 @@ body.records-open .stage{ touch-action:auto; }
         }
       }
     }catch(e){ /* 무시 */ }
-    return 0; /* 기본 진입: 최신 호(제3호) */
+    return LATEST_INDEX; /* 기본 진입: 최신 호 */
   }
 
   /* ── 입력: 표지 기사 터치 · 감정표현 버튼 ─────────── */
@@ -2360,6 +2549,8 @@ body.records-open .stage{ touch-action:auto; }
       if(!flipping && pageCur.contains(rb)) onReactClick(rb);
       return;
     }
+    var archBtn = e.target.closest("[data-archive-open]");
+    if(archBtn){ openArchive(); return; }
     var itab = e.target.closest(".issue-tab");
     if(itab){
       if(flipping) return;
@@ -2387,6 +2578,18 @@ body.records-open .stage{ touch-action:auto; }
 
   /* ── 입력: 키보드 방향키 ──────────────────────────── */
   document.addEventListener("keydown", function(e){
+    if(archiveOpen){
+      if(e.key === "Escape"){ e.preventDefault(); closeArchive(true); return; }
+      if(e.key === "Tab"){
+        var focusables = archiveModal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+        if(focusables.length){
+          var firstF = focusables[0], lastF = focusables[focusables.length - 1];
+          if(e.shiftKey && document.activeElement === firstF){ e.preventDefault(); lastF.focus(); }
+          else if(!e.shiftKey && document.activeElement === lastF){ e.preventDefault(); firstF.focus(); }
+        }
+      }
+      return;
+    }
     if(recMode) return;
     var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
     if(tag === "input" || tag === "textarea" || tag === "select") return;
