@@ -847,7 +847,7 @@ body.records-open .stage{ touch-action:auto; }
           ["80만", "페어차일드 계약 총액(달러)"]
         ],
         slogan: "2027 다시 비상! 독수리 군단 총력전",
-        small: "본 지면 광고는 독수리 스포츠 편집국이 스토브리그 기록을 요약해 싣습니다 · 문의 100원"
+        small: "본 지면 광고는 독수리 스포츠 편집국이 스토브리그 기록을 요약해 싣습니다"
       },
       articles: [
     {
@@ -3422,7 +3422,7 @@ body.records-open .stage{ touch-action:auto; }
         '<div class="mh-top">' +
           '<span class="mh-issue">' + esc(iss.issueNo) + '</span>' +
           '<span class="mh-date">' + esc(iss.dateLine || '2026년 12월 19일 토요일') + '</span>' +
-          '<span>정가 100원</span>' +
+          (iss.no >= 10 ? '<span>비공식 팬 신문</span>' : '<span>정가 100원</span>') +
         '</div>' +
         '<div class="mh-visit" role="group" aria-label="방문자 수"><span class="mv-label">방문자</span> <span class="mv-stat">오늘 <b class="mv-num" data-visit="day">' + visitText("day") + '</b></span> <span class="mv-sep" aria-hidden="true">·</span> <span class="mv-stat">누적 <b class="mv-num" data-visit="total">' + visitText("total") + '</b></span></div>' +
         '<div class="mh-main-row">' +
